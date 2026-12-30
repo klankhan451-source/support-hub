@@ -30,8 +30,6 @@ footer .waBtn{margin:16px 0 6px}
 .platforms{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:12px 0}.plat{padding:9px 4px;border-radius:14px;font-size:12px}.plat span{font-size:13px}.plat svg{width:28px;height:28px;display:block;margin:0 auto 4px}.plat small{font-size:10px;color:#cbd5e1}
 .brandBadge{width:24px;height:24px;border-radius:7px;font-size:13px}.brandBadge svg{width:16px;height:16px}
 .pill{cursor:pointer;border:0;color:#fff;font:inherit}.bkashBox{margin:12px 0;padding:14px}.bkashNum{font-size:26px}
-.langBtn{background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:6px 10px;font-size:13px}
-.langBtn.active{outline:3px solid #ec4899;background:#7c3aed}
 .globeBtn{background:#1e293b;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 14px;font-weight:800;font-size:15px}
 #globePanel{display:none;background:#0f172acc;border-bottom:1px solid #ffffff22;padding:12px 18px;max-height:60vh;overflow:auto}
 #globePanel.open{display:block}
@@ -165,7 +163,7 @@ function syncWant(){fillWant('want',$('platform').value);fillWant('cWant',$('cPl
 syncWant();$('platform').onchange=()=>fillWant('want',$('platform').value);$('cPlatform').onchange=()=>fillWant('cWant',$('cPlatform').value);
 function renderPlatforms(){$('platforms').innerHTML=`<button class="plat ${!filter?'active':''}" onclick="setFilter('')"><span>🌍</span>সব</button>`+PLATFORMS.map(p=>`<button class="plat ${filter===p[0]?'active':''}" onclick="setFilter('${p[0]}')">${PICON[p[0]]||p[1]}${p[0]}<br><small>${state.links.filter(x=>x.platform===p[0]&&x.status==='approved').length} links</small></button>`).join('')}
 window.setFilter=f=>{filter=f;$('platform').value=f||'Facebook';fillWant('want',$('platform').value);render()};
-function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">${esc((window.COUNTRY_FLAG||{})[x.country]||'🌍')} ${esc(x.country||'')}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+1)'}</button></div></article>`}
+function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">${esc(x.country||'')}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+1)'}</button></div></article>`}
 function render(){renderPlatforms();$('points').textContent=state.points;let q=$('search').value.toLowerCase();
 let rows=state.links.filter(x=>x.status==='approved'&&(!filter||x.platform===filter)&&(!q||(x.name+x.platform+x.desc).toLowerCase().includes(q)));
 rows.sort((a,b)=>((b.country===window.selectedCountry)-(a.country===window.selectedCountry)));$('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="card muted">এখনো লিংক নেই। প্রথম লিংকটা তুমি দাও!</div>';
@@ -251,11 +249,11 @@ window.applyCountry=function(code){window.selectedCountry=code;localStorage.setI
  let lang=c[2];localStorage.setItem('supportHubLang',lang);
  if(lang==='bn'||LANG_IDX[lang]!==undefined){googleTranslate('');applyLang(lang)}
  else{applyLang('bn');if(!googleTranslate(lang)){applyLang('en')}document.documentElement.lang=lang}
- let gl=document.getElementById('globeLabel');if(gl)gl.textContent=window.COUNTRY_FLAG[code]+' '+c[3];
+ let gl=document.getElementById('globeLabel');if(gl)gl.textContent=c[3];
  document.getElementById('globePanel').classList.remove('open');
  if(typeof render==='function') render();
 };
-document.getElementById('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${window.COUNTRY_FLAG[c[0]]} ${c[1]}</option>`).join('');
+document.getElementById('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 renderCountries();applyCountry(window.selectedCountry);
 </script>
 <script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'bn',autoDisplay:false},'google_translate_element');let cur=localStorage.getItem('supportHubLang');if(cur&&cur!=='bn'&&LANG_IDX[cur]===undefined){setTimeout(()=>{let combo=document.querySelector('.goog-te-combo');if(combo){combo.value=cur;combo.dispatchEvent(new Event('change'))}},600)}}</script>
