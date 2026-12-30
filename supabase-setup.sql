@@ -51,12 +51,16 @@ create table if not exists public.proofs (
   submitter_id uuid not null references public.profiles(id) on delete cascade,
   link_id uuid not null references public.links(id) on delete cascade,
   submitter_name text not null,
+  profile_url text,
   image_path text not null,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now(),
   decided_at timestamptz,
   decided_by uuid references public.profiles(id)
 );
+-- Screenshot proof also stores the submitter's own ID/profile link (safe on existing DBs)
+alter table public.proofs add column if not exists profile_url text;
+
 -- One live proof per user per link (rejected proofs may be resubmitted)
 create unique index if not exists proofs_one_live_per_user_link
   on public.proofs(submitter_id, link_id) where status in ('pending','approved');

@@ -99,7 +99,7 @@ state.links=(lr.data||[]).map(x=>({id:x.id,name:x.name,handle:x.handle,platform:
 state.campaigns=(cr.data||[]).map(c=>({id:c.id,ownerId:c.owner_id,title:c.title,platform:c.platform,url:c.url,want:c.want,target:c.target,points:c.points_spent,status:c.status,handle:c.handle||''}));
 let linkById=Object.fromEntries(state.links.map(x=>[x.id,x]));
 state.proofs=await Promise.all((pr.data||[]).map(async x=>{let signed=await sb.storage.from('proofs').createSignedUrl(x.image_path,3600);let l=linkById[x.link_id]||{};
-return{id:x.id,linkId:x.link_id,submitter:x.submitter_name,targetName:l.name||'',handle:l.handle||'',platform:l.platform||'',want:l.want||'',url:l.url||'',image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
+return{id:x.id,linkId:x.link_id,submitter:x.submitter_name,profileUrl:x.profile_url||'',targetName:l.name||'',handle:l.handle||'',platform:l.platform||'',want:l.want||'',url:l.url||'',image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
 state.profiles=ur.data||[];state.users={};state.userIds={};
 state.profiles.forEach(u=>{let n=u.display_name||u.email;state.users[n]=u.points;state.userIds[n]=u.id});
 $('loginCard').style.display='none';$('panel').style.display='block';render()}
@@ -120,7 +120,7 @@ ${pending?`<button class="gold" onclick="approveLink('${x.id}')">✅ Approve</bu
 
 function proofRow(pr,pending){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📸 ${esc(pr.submitter)} <span class="muted">→ সাপোর্ট করেছে</span> ${esc(pr.targetName)} <span class="handle">${esc(pr.handle||'')}</span></h3>
 <span class="tag">${esc(pr.platform)}</span><span class="tag">কাজ: ${esc(pr.want)}</span><span class="tag">${pending?'⏳ Pending':pr.status==='approved'?'✅ Approved (+1)':'❌ Rejected (0)'}</span><span class="tag">${esc((pr.time||'').slice(0,16).replace('T',' '))}</span>
-<p class="muted"><span class="handle">${esc(pr.url)}</span></p>
+<p class="muted">👤 নিজের আইডি / Own profile: ${pr.profileUrl?`<a class="handle" href="${esc(pr.profileUrl)}" target="_blank" rel="noopener">${esc(pr.profileUrl)}</a>`:'—'}<br>🎯 সাপোর্টের আইডি / Supported: <span class="handle">${esc(pr.url)}</span></p>
 <a href="${pr.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${pr.image}" alt="Screenshot proof by ${esc(pr.submitter)}"></a>
 ${pending?`<div class="actions"><button class="gold" onclick="approveProof('${pr.id}')">✅ Approve — +1 পয়েন্ট দাও</button><button class="secondary" onclick="rejectProof('${pr.id}')">❌ Reject — পয়েন্ট নয়</button><a href="${esc(pr.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি চেক করো ↗</button></a></div>`:''}</article>`}
 
