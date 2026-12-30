@@ -30,8 +30,11 @@ footer .waBtn{margin:16px 0 6px}
 .platforms{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:12px 0}.plat{padding:9px 4px;border-radius:14px;font-size:12px}.plat span{font-size:13px}.plat svg{width:28px;height:28px;display:block;margin:0 auto 4px}.plat small{font-size:10px;color:#cbd5e1}
 .brandBadge{width:24px;height:24px;border-radius:7px;font-size:13px}.brandBadge svg{width:16px;height:16px}
 .pill{cursor:pointer;border:0;color:#fff;font:inherit}.bkashBox{margin:12px 0;padding:14px}.bkashNum{font-size:26px}
+.langBar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px;background:#ffffff10;border-bottom:1px solid #ffffff22}
+.langBtn{background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:6px 10px;font-size:13px}
+.langBtn.active{outline:3px solid #ec4899;background:#7c3aed}
 </style></head><body>
-<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="pill" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" title="পয়েন্টের দাম দেখো">⭐ <span id="points">0</span> Points • দাম দেখো</button></div></header>
+<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="pill" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" title="পয়েন্টের দাম দেখো">⭐ <span id="points">0</span> Points • দাম দেখো</button></div></header><div class="langBar" id="langBar" aria-label="Language / ভাষা"></div><div class="langBar" id="countryBar" aria-label="Country / দেশ"></div>
 <main class="wrap">
 <section class="hero"><img src="logo.svg" alt="Support Hub — heart, person and support arrows logo">
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
@@ -40,9 +43,9 @@ footer .waBtn{margin:16px 0 6px}
 <section class="card bkashBox" id="buy-points"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
 <p class="muted">ক্যাম্পেইন চালাতে পয়েন্ট কম পড়লে <b>bKash</b>-এ টাকা পাঠিয়ে পয়েন্ট কিনতে পারো।<br>Need more points for your campaign? Pay by <b>bKash</b>.</p>
 <div class="buySteps">
-<div class="card"><h3>⭐ 100 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳50</b><br>= <b>100 ফলোয়ার / 100 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
-<div class="card"><h3>⭐ 500 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳250</b><br>= <b>500 ফলোয়ার / 500 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
-<div class="card"><h3>⭐ 1000 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳500</b><br>= <b>1000 ফলোয়ার / 1000 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+<div class="card"><h3>⭐ 100 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="0.5">৳50</span></b><br>= <b>100 ফলোয়ার / 100 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+<div class="card"><h3>⭐ 500 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="2.5">৳250</span></b><br>= <b>500 ফলোয়ার / 500 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+<div class="card"><h3>⭐ 1000 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="5">৳500</span></b><br>= <b>1000 ফলোয়ার / 1000 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
 </div>
 <p class="muted"><b>হিসাব সহজ:</b> 100 পয়েন্ট = 100 ফলোয়ার। পয়েন্ট কেনার জন্য bKash-এ টাকা পাঠিয়ে WhatsApp-এ স্ক্রিনশট পাঠাও। আসল মানুষ নিজের ইচ্ছায় সাপোর্ট করবে, তাই সংখ্যার গ্যারান্টি নেই।</p>
 <div class="bkashNum">bKash: 01842793958</div>
@@ -70,7 +73,7 @@ footer .waBtn{margin:16px 0 6px}
 <div class="grid">
 <section class="card"><h2>➕ তোমার লিংক দাও / Share Your Link</h2>
 <form id="linkForm"><label>তোমার নাম / Your name</label><input id="name" required placeholder="যেমন: Khorshed Alam">
-<label>তোমার আইডি / Username (ID)</label><input id="handle" placeholder="যেমন: @AffiliateLaunchLab"><label>প্ল্যাটফর্ম / Platform</label><select id="platform"></select>
+<label>তোমার আইডি / Username (ID)</label><input id="handle" placeholder="যেমন: @AffiliateLaunchLab"><label>তোমার দেশ / Your country</label><select id="country"></select><label>প্ল্যাটফর্ম / Platform</label><select id="platform"></select>
 <label>তোমার অ্যাকাউন্ট লিংক / Your link</label><input id="url" required type="url" placeholder="https://facebook.com/...">
 <label>কী সাপোর্ট চাও? / What support?</label><select id="want"></select>
 <label>ছোট পরিচয় / Short description</label><textarea id="desc" rows="3" placeholder="তোমার পেজ/চ্যানেল সম্পর্কে লেখো"></textarea>
@@ -119,7 +122,7 @@ const PICON={
 function brandBadge(pl){let b=BRAND[pl]||BRAND.Other;return `<span class="brandBadge" title="${esc(pl)} logo">${PICON[pl]||b[1]}</span>`}
 function handleOf(x){if(x.handle)return x.handle.startsWith('@')?x.handle:'@'+x.handle;try{let u=new URL(x.url),parts=u.pathname.split('/').filter(Boolean);let h=parts[parts.length-1]||u.hostname;return h.startsWith('@')?h:'@'+h}catch(e){return ''}}
 function followLabel(x){return {'Subscribe':'▶ Subscribe','Follow':'＋ Follow','Connect':'＋ Connect','Star':'★ Star','Like / React':'👍 Like','Comment':'💬 Comment','Share':'🔁 Share','View / Watch':'👁️ Watch','Visit Website':'🌐 Visit','Join':'➕ Join'}[x.want]||'＋ '+x.want}
-const seed=[{id:'s1',name:'Affiliate Launch Lab',handle:'@AffiliateLaunchLab',platform:'Facebook',url:'https://www.facebook.com/AffiliateLaunchLab/',want:'Follow',desc:'Daily AI tools, KDP tools and affiliate updates.',supports:0,status:'approved'},{id:'s2',name:'Affiliate Launch Lab',handle:'@AffiliateLaunchLab',platform:'YouTube',url:'https://www.youtube.com/@AffiliateLaunchLab',want:'Subscribe',desc:'AI tool videos and online-business updates.',supports:0,status:'approved'}];
+const seed=[{id:'s1',name:'Affiliate Launch Lab',handle:'@AffiliateLaunchLab',platform:'Facebook',url:'https://www.facebook.com/AffiliateLaunchLab/',want:'Follow',desc:'Daily AI tools, KDP tools and affiliate updates.',supports:0,status:'approved',country:'BD'},{id:'s2',name:'Affiliate Launch Lab',handle:'@AffiliateLaunchLab',platform:'YouTube',url:'https://www.youtube.com/@AffiliateLaunchLab',want:'Subscribe',desc:'AI tool videos and online-business updates.',supports:0,status:'approved',country:'BD'}];
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:seed,campaigns:[],supported:{},users:{}};
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,16 +149,88 @@ function syncWant(){fillWant('want',$('platform').value);fillWant('cWant',$('cPl
 syncWant();$('platform').onchange=()=>fillWant('want',$('platform').value);$('cPlatform').onchange=()=>fillWant('cWant',$('cPlatform').value);
 function renderPlatforms(){$('platforms').innerHTML=`<button class="plat ${!filter?'active':''}" onclick="setFilter('')"><span>🌍</span>সব</button>`+PLATFORMS.map(p=>`<button class="plat ${filter===p[0]?'active':''}" onclick="setFilter('${p[0]}')">${PICON[p[0]]||p[1]}${p[0]}<br><small>${state.links.filter(x=>x.platform===p[0]&&x.status==='approved').length} links</small></button>`).join('')}
 window.setFilter=f=>{filter=f;$('platform').value=f||'Facebook';fillWant('want',$('platform').value);render()};
-function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+1)'}</button></div></article>`}
+function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">${esc((window.COUNTRY_FLAG||{})[x.country]||'🌍')} ${esc(x.country||'')}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+1)'}</button></div></article>`}
 function render(){renderPlatforms();$('points').textContent=state.points;let q=$('search').value.toLowerCase();
 let rows=state.links.filter(x=>x.status==='approved'&&(!filter||x.platform===filter)&&(!q||(x.name+x.platform+x.desc).toLowerCase().includes(q)));
-$('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="card muted">এখনো লিংক নেই। প্রথম লিংকটা তুমি দাও!</div>';
+rows.sort((a,b)=>((b.country===window.selectedCountry)-(a.country===window.selectedCountry)));$('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="card muted">এখনো লিংক নেই। প্রথম লিংকটা তুমি দাও!</div>';
 $('campaigns').innerHTML=state.campaigns.length?state.campaigns.map(c=>`<article class="card"><a class="profile" href="${esc(c.url)}" target="_blank" rel="noopener">${brandBadge(c.platform)}<b>${esc(c.platform)}</b></a><h3>🔥 ${esc(c.title)}</h3><p class="handle">${esc(handleOf(c))}</p><p class="muted">চায়: ${esc(c.want||'Follow')} • লক্ষ্য ${c.target} • ${c.points} পয়েন্ট</p><a href="${esc(c.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${(BRAND[c.platform]||BRAND.Other)[0]}">＋ Follow / সাপোর্ট করো ↗</button></a></article>`).join(''):'<div class="card muted">এখনো ক্যাম্পেইন নেই।</div>';save()}
 window.supportLink=id=>{if(state.supported[id])return;let x=state.links.find(v=>v.id===id);x.supports++;state.supported[id]=1;state.points+=1;state.supportsGiven=(state.supportsGiven||0)+1;render();toast('ধন্যবাদ! +1 পয়েন্ট ⭐')};
-$('linkForm').onsubmit=e=>{e.preventDefault();if(!valid($('url').value))return toast('সঠিক https:// লিংক দাও');state.links.unshift({id:'l'+Date.now(),name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$('platform').value,url:$('url').value.trim(),want:$('want').value,desc:$('desc').value.trim(),supports:0,status:'pending'});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
+$('linkForm').onsubmit=e=>{e.preventDefault();if(!valid($('url').value))return toast('সঠিক https:// লিংক দাও');state.links.unshift({id:'l'+Date.now(),name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$('platform').value,url:$('url').value.trim(),want:$('want').value,desc:$('desc').value.trim(),supports:0,status:'pending',country:$('country').value});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
 $('campaignForm').onsubmit=e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
 function syncCampaignPoints(){let n=Math.max(1,+$('cPoints').value||1);$('cPoints').value=n;$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'}
 $('cPoints').oninput=()=>{let n=Math.max(1,+$('cPoints').value||1);$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
 $('cTarget').oninput=()=>{let n=Math.max(1,+$('cTarget').value||1);$('cPoints').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
 $('search').oninput=render;render();
-</script></body></html>
+</script>
+<script>
+const LANGS=[['bn','🇧🇩','বাংলা'],['en','🇬🇧','English'],['hi','🇮🇳','हिन्दी'],['es','🇪🇸','Español'],['fr','🇫🇷','Français'],['ar','🇸🇦','العربية'],['pt','🇵🇹','Português'],['ur','🇵🇰','اردو'],['id','🇮🇩','Indonesia']];
+// key: Bengali/original UI text -> [en,hi,es,fr,ar,pt,ur,id]
+const I18N={
+"সবাই সবাইকে সাপোর্ট করো":["Support Each Other","एक दूसरे का समर्थन करो","Apóyense unos a otros","Soutenez-vous les uns les autres","ادعموا بعضكم بعضا","Apoiem-se uns aos outros","ایک دوسرے کی مدد کریں","Saling mendukung"],
+"⭐ পয়েন্ট কিনুন / Buy Points":["⭐ Buy Points","⭐ पॉइंट खरीदें","⭐ Comprar puntos","⭐ Acheter des points","⭐ شراء النقاط","⭐ Comprar pontos","⭐ پوائنٹس خریدیں","⭐ Beli Poin"],
+"🌐 কোন অ্যাকাউন্টে সাপোর্ট চাও? / Choose Platform":["🌐 Choose Platform","🌐 प्लेटफ़ॉर्म चुनें","🌐 Elige plataforma","🌐 Choisissez la plateforme","🌐 اختر المنصة","🌐 Escolha a plataforma","🌐 پلیٹ فارم منتخب کریں","🌐 Pilih Platform"],
+"➕ তোমার লিংক দাও / Share Your Link":["➕ Share Your Link","➕ अपना लिंक दें","➕ Comparte tu enlace","➕ Partagez votre lien","➕ شارك رابطك","➕ Compartilhe seu link","➕ اپنا لنک دیں","➕ Bagikan Tautan"],
+"📣 ফলোয়ার ক্যাম্পেইন / Follower Campaign":["📣 Follower Campaign","📣 फॉलोअर अभियान","📣 Campaña de seguidores","📣 Campagne d'abonnés","📣 حملة المتابعين","📣 Campanha de seguidores","📣 فالوور مہم","📣 Kampanye Pengikut"],
+"🔥 ফলোয়ার ক্যাম্পেইন / Featured Campaigns":["🔥 Featured Campaigns","🔥 विशेष अभियान","🔥 Campañas destacadas","🔥 Campagnes en vedette","🔥 الحملات المميزة","🔥 Campanhas em destaque","🔥 نمایاں مہمات","🔥 Kampanye Unggulan"],
+"🤝 যারা সাপোর্ট চায় / People Who Need Support":["🤝 People Who Need Support","🤝 जिन्हें समर्थन चाहिए","🤝 Personas que necesitan apoyo","🤝 Personnes qui ont besoin de soutien","🤝 أشخاص يحتاجون الدعم","🤝 Pessoas que precisam de apoio","🤝 جنہیں مدد چاہیے","🤝 Orang yang Butuh Dukungan"],
+"🤝 সাপোর্টের নিয়ম / Honest Support":["🤝 Honest Support Rules","🤝 ईमानदार समर्थन नियम","🤝 Reglas de apoyo honesto","🤝 Règles de soutien honnête","🤝 قواعد الدعم الصادق","🤝 Regras de apoio honesto","🤝 ایماندارانہ مدد کے اصول","🤝 Aturan Dukungan Jujur"],
+"লিংক জমা দাও 🚀":["Submit Link 🚀","लिंक जमा करें 🚀","Enviar enlace 🚀","Envoyer le lien 🚀","إرسال الرابط 🚀","Enviar link 🚀","لنک جمع کریں 🚀","Kirim Tautan 🚀"],
+"ক্যাম্পেইন শুরু করো 🔥":["Start Campaign 🔥","अभियान शुरू करें 🔥","Iniciar campaña 🔥","Lancer la campagne 🔥","بدء الحملة 🔥","Iniciar campanha 🔥","مہم شروع کریں 🔥","Mulai Kampanye 🔥"],
+"তোমার নাম / Your name":["Your name","आपका नाम","Tu nombre","Votre nom","اسمك","Seu nome","آپ کا نام","Nama Anda"],
+"তোমার আইডি / Username (ID)":["Your Username (ID)","आपका यूज़रनेम (ID)","Tu usuario (ID)","Votre identifiant (ID)","اسم المستخدم (ID)","Seu usuário (ID)","آپ کا یوزر نام (ID)","Username Anda (ID)"],
+"প্ল্যাটফর্ম / Platform":["Platform","प्लेटफ़ॉर्म","Plataforma","Plateforme","المنصة","Plataforma","پلیٹ فارم","Platform"],
+"তোমার অ্যাকাউন্ট লিংক / Your link":["Your account link","आपके खाते का लिंक","Enlace de tu cuenta","Lien de votre compte","رابط حسابك","Link da sua conta","آپ کے اکاؤنٹ کا لنک","Tautan akun Anda"],
+"কী সাপোর্ট চাও? / What support?":["What support do you want?","आपको क्या समर्थन चाहिए?","¿Qué apoyo quieres?","Quel soutien voulez-vous ?","ما الدعم الذي تريده؟","Que apoio você quer?","آپ کو کیا مدد چاہیے؟","Dukungan apa yang Anda inginkan?"],
+"ছোট পরিচয় / Short description":["Short description","संक्षिप्त विवरण","Descripción corta","Courte description","وصف قصير","Descrição curta","مختصر تفصیل","Deskripsi singkat"],
+"ক্যাম্পেইনের নাম":["Campaign name","अभियान का नाम","Nombre de campaña","Nom de la campagne","اسم الحملة","Nome da campanha","مہم کا نام","Nama kampanye"],
+"প্ল্যাটফর্ম":["Platform","प्लेटफ़ॉर्म","Plataforma","Plateforme","المنصة","Plataforma","پلیٹ فارم","Platform"],
+"লিংক":["Link","लिंक","Enlace","Lien","الرابط","Link","لنک","Tautan"],
+"কত ফলোয়ার চাও? / Target followers":["Target followers","लक्ष्य फॉलोअर","Seguidores objetivo","Abonnés ciblés","المتابعون المستهدفون","Seguidores alvo","ہدف فالوورز","Target pengikut"],
+"1️⃣ লিংক দাও":["1️⃣ Share link","1️⃣ लिंक दें","1️⃣ Comparte enlace","1️⃣ Partagez le lien","1️⃣ شارك الرابط","1️⃣ Compartilhe link","1️⃣ لنک دیں","1️⃣ Bagikan tautan"],
+"2️⃣ সাপোর্ট করো":["2️⃣ Support others","2️⃣ समर्थन करो","2️⃣ Apoya a otros","2️⃣ Soutenez les autres","2️⃣ ادعم الآخرين","2️⃣ Apoie outros","2️⃣ دوسروں کی مدد کریں","2️⃣ Dukung orang lain"],
+"3️⃣ পয়েন্ট পাও":["3️⃣ Earn points","3️⃣ पॉइंट पाओ","3️⃣ Gana puntos","3️⃣ Gagnez des points","3️⃣ اكسب النقاط","3️⃣ Ganhe pontos","3️⃣ پوائنٹس حاصل کریں","3️⃣ Dapatkan poin"],
+"4️⃣ ক্যাম্পেইন চালাও":["4️⃣ Run campaign","4️⃣ अभियान चलाओ","4️⃣ Haz campaña","4️⃣ Lancez une campagne","4️⃣ شغل حملة","4️⃣ Faça campanha","4️⃣ مہم چلائیں","4️⃣ Jalankan kampanye"],
+"সব":["All","सभी","Todo","Tout","الكل","Todos","تمام","Semua"]
+};
+const LANG_IDX={en:0,hi:1,es:2,fr:3,ar:4,pt:5,ur:6,id:7};
+let origNodes=[];
+function collect(){origNodes=[];let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,#langBar'))continue;if(n.nodeValue.trim())origNodes.push([n,n.nodeValue])}}
+function applyLang(code){localStorage.setItem('supportHubLang',code);document.documentElement.lang=code;document.documentElement.dir=(code==='ar'||code==='ur')?'rtl':'ltr';
+ document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===code));
+ origNodes.forEach(([node,orig])=>{let key=orig.trim();if(code==='bn'||!I18N[key]){node.nodeValue=orig}else{node.nodeValue=orig.replace(key,I18N[key][LANG_IDX[code]])}});
+}
+document.getElementById('langBar').innerHTML=LANGS.map(l=>`<button class="langBtn" data-lang="${l[0]}" onclick="applyLang('${l[0]}')">${l[1]} ${l[2]}</button>`).join('');
+collect();applyLang(localStorage.getItem('supportHubLang')||'bn');
+// re-collect after dynamic renders keep translations for static text
+new MutationObserver(()=>{let cur=localStorage.getItem('supportHubLang')||'bn';if(cur!=='bn'){collect();applyLang(cur)}}).observe(document.getElementById('list'),{childList:true});
+</script>
+
+<script>
+// Country selector: currency prices + that country's IDs first
+const COUNTRIES=[
+ ['BD','🇧🇩','Bangladesh','৳',100,'BDT'],
+ ['US','🇺🇸','USA','$',1,'USD'],
+ ['GB','🇬🇧','UK','£',0.79,'GBP'],
+ ['IN','🇮🇳','India','₹',83,'INR'],
+ ['ES','🇪🇸','Spain','€',0.92,'EUR'],
+ ['FR','🇫🇷','France','€',0.92,'EUR'],
+ ['SA','🇸🇦','Saudi Arabia','﷼',3.75,'SAR'],
+ ['PT','🇵🇹','Portugal','€',0.92,'EUR'],
+ ['PK','🇵🇰','Pakistan','₨',278,'PKR'],
+ ['ID','🇮🇩','Indonesia','Rp',16000,'IDR']
+];
+window.COUNTRY_FLAG=Object.fromEntries(COUNTRIES.map(c=>[c[0],c[1]]));
+window.selectedCountry=localStorage.getItem('supportHubCountry')||'BD';
+function fmtPrice(usd,c){let v=usd*c[4];let txt=(c[0]==='BD'||c[0]==='ID'||c[0]==='PK'||c[0]==='IN')?Math.round(v).toLocaleString():v.toFixed(2);return c[3]+txt+' '+c[5]}
+window.applyCountry=function(code){window.selectedCountry=code;localStorage.setItem('supportHubCountry',code);
+ let c=COUNTRIES.find(x=>x[0]===code)||COUNTRIES[0];
+ document.querySelectorAll('.countryBtn').forEach(b=>b.classList.toggle('active',b.dataset.country===code));
+ document.querySelectorAll('.priceVal').forEach(el=>{el.textContent=fmtPrice(+el.dataset.usd,c)});
+ let sel=document.getElementById('country'); if(sel) sel.value=code;
+ if(typeof render==='function') render();
+};
+document.getElementById('countryBar').innerHTML='<span style="align-self:center;font-weight:800">🌍 Country:</span>'+COUNTRIES.map(c=>`<button class="langBtn countryBtn" data-country="${c[0]}" onclick="applyCountry('${c[0]}')">${c[1]} ${c[2]} (${c[5]})</button>`).join('');
+document.getElementById('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]} ${c[2]}</option>`).join('');
+applyCountry(window.selectedCountry);
+</script>
+</body></html>
