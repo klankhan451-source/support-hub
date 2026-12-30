@@ -40,7 +40,7 @@ footer .waBtn{margin:16px 0 6px}
 <section class="steps">
 <div class="card"><h3>1️⃣ লিংক দাও</h3><p class="muted">নাম, প্ল্যাটফর্ম আর তোমার অ্যাকাউন্ট লিংক বসাও।</p></div>
 <div class="card"><h3>2️⃣ সাপোর্ট করো</h3><p class="muted">অন্যদের লিংকে গিয়ে Follow, Subscribe, Like, Comment, Share বা View/Watch করো।</p></div>
-<div class="card"><h3>3️⃣ পয়েন্ট পাও</h3><p class="muted">প্রতিটি সাপোর্টে +10 পয়েন্ট।</p></div>
+<div class="card"><h3>3️⃣ পয়েন্ট পাও</h3><p class="muted">প্রতিটি সাপোর্টে <b>+1 পয়েন্ট</b>।<br><b>100 পয়েন্ট = 100 ফলোয়ার / 100 সাপোর্ট</b></p></div>
 <div class="card"><h3>4️⃣ ক্যাম্পেইন চালাও</h3><p class="muted">পয়েন্ট দিয়ে তোমার লিংক সবার উপরে দেখাও — আসল মানুষ নিজের ইচ্ছায় সাপোর্ট করবে।</p></div>
 </section>
 
@@ -57,13 +57,13 @@ footer .waBtn{margin:16px 0 6px}
 
 <hr style="border-color:#ffffff22;margin:26px 0">
 <h2>📣 ফলোয়ার ক্যাম্পেইন / Follower Campaign</h2>
-<p class="muted">যাদের ফলোয়ার দরকার, তারা পয়েন্ট দিয়ে ক্যাম্পেইন চালাবে। ক্যাম্পেইন সবার উপরে দেখাবে, সবাই সাপোর্ট করতে পারবে।</p>
+<p class="muted">যাদের ফলোয়ার দরকার, তারা পয়েন্ট দিয়ে ক্যাম্পেইন চালাবে। <b>1 পয়েন্ট = 1 ফলোয়ার / 1 সাপোর্ট</b>, তাই <b>100 পয়েন্টে 100 ফলোয়ার</b> লক্ষ্য রাখা যাবে। ক্যাম্পেইন সবার উপরে দেখাবে, সবাই সাপোর্ট করতে পারবে।</p>
 <form id="campaignForm"><label>ক্যাম্পেইনের নাম</label><input id="cTitle" required placeholder="আমার Facebook পেজ ফলো করো">
 <label>প্ল্যাটফর্ম</label><select id="cPlatform"></select>
 <label>কী সাপোর্ট চাও? / Support type</label><select id="cWant"></select>
 <label>লিংক</label><input id="cUrl" required type="url" placeholder="https://...">
 <label>কত ফলোয়ার চাও? / Target followers</label><input id="cTarget" type="number" min="1" value="100">
-<label>পয়েন্ট খরচ</label><input id="cPoints" type="number" min="10" step="10" value="50">
+<label>পয়েন্ট খরচ (1 পয়েন্ট = 1 ফলোয়ার / সাপোর্ট)</label><input id="cPoints" type="number" min="1" step="1" value="100"><p class="muted" id="cPointsHelp">100 পয়েন্ট = 100 ফলোয়ার / 100 সাপোর্ট</p>
 <button class="primary gold">ক্যাম্পেইন শুরু করো 🔥</button></form>
 </section>
 
@@ -76,6 +76,12 @@ footer .waBtn{margin:16px 0 6px}
 
 <section class="card bkashBox" id="buy-points"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
 <p class="muted">ক্যাম্পেইন চালাতে পয়েন্ট কম পড়লে <b>bKash</b>-এ টাকা পাঠিয়ে পয়েন্ট কিনতে পারো।<br>Need more points for your campaign? Pay by <b>bKash</b>.</p>
+<div class="buySteps">
+<div class="card"><h3>⭐ 100 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳50</b><br>= <b>100 ফলোয়ার / 100 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+<div class="card"><h3>⭐ 500 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳250</b><br>= <b>500 ফলোয়ার / 500 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+<div class="card"><h3>⭐ 1000 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24">৳500</b><br>= <b>1000 ফলোয়ার / 1000 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
+</div>
+<p class="muted"><b>হিসাব সহজ:</b> 100 পয়েন্ট = 100 ফলোয়ার। পয়েন্ট কেনার জন্য bKash-এ টাকা পাঠিয়ে WhatsApp-এ স্ক্রিনশট পাঠাও। আসল মানুষ নিজের ইচ্ছায় সাপোর্ট করবে, তাই সংখ্যার গ্যারান্টি নেই।</p>
 <div class="bkashNum">bKash: 01842793958</div>
 <div class="buySteps">
 <div class="card"><h3>1️⃣ bKash-এ টাকা পাঠাও</h3><p class="muted">উপরের <b>01842793958</b> নম্বরে bKash দিয়ে টাকা পাঠাও।</p></div>
@@ -122,13 +128,16 @@ function syncWant(){fillWant('want',$('platform').value);fillWant('cWant',$('cPl
 syncWant();$('platform').onchange=()=>fillWant('want',$('platform').value);$('cPlatform').onchange=()=>fillWant('cWant',$('cPlatform').value);
 function renderPlatforms(){$('platforms').innerHTML=`<button class="plat ${!filter?'active':''}" onclick="setFilter('')"><span>🌍</span>সব / All</button>`+PLATFORMS.map(p=>`<button class="plat ${filter===p[0]?'active':''}" onclick="setFilter('${p[0]}')"><span>${p[1]}</span>${p[0]}<br><small>${state.links.filter(x=>x.platform===p[0]&&x.status==='approved').length} links</small></button>`).join('')}
 window.setFilter=f=>{filter=f;$('platform').value=f||'Facebook';fillWant('want',$('platform').value);render()};
-function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+10)'}</button></div></article>`}
+function card(x){let b=BRAND[x.platform]||BRAND.Other;return `<article class="card"><div class="postHead"><a class="profile" href="${esc(x.url)}" target="_blank" rel="noopener" title="আইডিতে যাও / Open profile"><span class="avatar" style="background:${b[0]}">${esc((x.name||'?').trim()[0]||'?')}</span><span><b style="font-size:19px">${esc(x.name)}</b><br><span class="handle">${esc(handleOf(x))}</span><br><small class="muted">${brandBadge(x.platform)}${esc(x.platform)}</small></span></a><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${b[0]}">${esc(followLabel(x))}</button></a></div><p class="muted">${esc(x.desc||'আমাকে সাপোর্ট করো')}</p><span class="tag">${esc(x.platform)}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span><div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি খুলো ↗</button></a><button class="gold" onclick="supportLink('${x.id}')" ${state.supported[x.id]?'disabled':''}>${state.supported[x.id]?'✅ সাপোর্ট হয়েছে':'❤️ সাপোর্ট করেছি (+1)'}</button></div></article>`}
 function render(){renderPlatforms();$('points').textContent=state.points;let q=$('search').value.toLowerCase();
 let rows=state.links.filter(x=>x.status==='approved'&&(!filter||x.platform===filter)&&(!q||(x.name+x.platform+x.desc).toLowerCase().includes(q)));
 $('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="card muted">এখনো লিংক নেই। প্রথম লিংকটা তুমি দাও!</div>';
 $('campaigns').innerHTML=state.campaigns.length?state.campaigns.map(c=>`<article class="card"><a class="profile" href="${esc(c.url)}" target="_blank" rel="noopener">${brandBadge(c.platform)}<b>${esc(c.platform)}</b></a><h3>🔥 ${esc(c.title)}</h3><p class="handle">${esc(handleOf(c))}</p><p class="muted">চায়: ${esc(c.want||'Follow')} • লক্ষ্য ${c.target} • ${c.points} পয়েন্ট</p><a href="${esc(c.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${(BRAND[c.platform]||BRAND.Other)[0]}">＋ Follow / সাপোর্ট করো ↗</button></a></article>`).join(''):'<div class="card muted">এখনো ক্যাম্পেইন নেই।</div>';save()}
-window.supportLink=id=>{if(state.supported[id])return;let x=state.links.find(v=>v.id===id);x.supports++;state.supported[id]=1;state.points+=10;render();toast('ধন্যবাদ! +10 পয়েন্ট ⭐')};
+window.supportLink=id=>{if(state.supported[id])return;let x=state.links.find(v=>v.id===id);x.supports++;state.supported[id]=1;state.points+=1;state.supportsGiven=(state.supportsGiven||0)+1;render();toast('ধন্যবাদ! +1 পয়েন্ট ⭐')};
 $('linkForm').onsubmit=e=>{e.preventDefault();if(!valid($('url').value))return toast('সঠিক https:// লিংক দাও');state.links.unshift({id:'l'+Date.now(),name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$('platform').value,url:$('url').value.trim(),want:$('want').value,desc:$('desc').value.trim(),supports:0,status:'pending'});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
-$('campaignForm').onsubmit=e=>{e.preventDefault();let cost=+$('cPoints').value;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=50;$('cTarget').value=100;render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
+$('campaignForm').onsubmit=e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
+function syncCampaignPoints(){let n=Math.max(1,+$('cPoints').value||1);$('cPoints').value=n;$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'}
+$('cPoints').oninput=()=>{let n=Math.max(1,+$('cPoints').value||1);$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
+$('cTarget').oninput=()=>{let n=Math.max(1,+$('cTarget').value||1);$('cPoints').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
 $('search').oninput=render;render();
 </script></body></html>
