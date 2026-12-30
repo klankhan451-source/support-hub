@@ -18,12 +18,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ec4899;border-color:t
 h2{letter-spacing:.2px}.followBtn{box-shadow:0 10px 24px #00000066}
 .ad{background:linear-gradient(135deg,#f59e0b22,#ec489922)}
 ::selection{background:#ec4899;color:#fff}
+.waBtn{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#25d366;color:#062b16;text-decoration:none;font-weight:900;padding:14px 22px;border-radius:999px;box-shadow:0 14px 34px #25d36655;font-size:17px}
+.waBtn:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.waBtn .waIcon{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.waBtn small{display:block;font-weight:700;font-size:13px;opacity:.85}
+footer .waBtn{margin:16px 0 6px}
 </style></head><body>
 <header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><div class="pill">⭐ <span id="points">0</span> Points</div></div></header>
 <main class="wrap">
 <section class="hero"><img src="logo.svg" alt="Support Hub — heart, person and support arrows logo">
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
-<p class="muted">তোমার Facebook, YouTube, Instagram, TikTok, LinkedIn, GitHub, X, Telegram বা Website লিংক দাও। অন্যরা তোমাকে Follow (ফলোয়ার), Subscribe, Like, Comment, Share বা View/Watch সাপোর্ট দেবে। তুমিও অন্যদের সাপোর্ট করে পয়েন্ট পাবে।</p></section>
+<p class="muted">তোমার Facebook, YouTube, Instagram, TikTok, LinkedIn, GitHub, X, Telegram বা Website লিংক দাও। অন্যরা তোমাকে Follow (ফলোয়ার), Subscribe, Like, Comment, Share বা View/Watch সাপোর্ট দেবে। তুমিও অন্যদের সাপোর্ট করে পয়েন্ট পাবে।</p>
+<p><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট / WhatsApp Support<small>সমস্যা হলে মেসেজ করো: 01842793958</small></span></a></p></section>
 
 <h2>🌐 কোন অ্যাকাউন্টে সাপোর্ট চাও? / Choose Platform</h2>
 <div class="platforms" id="platforms"></div>
@@ -66,7 +72,7 @@ h2{letter-spacing:.2px}.followBtn{box-shadow:0 10px 24px #00000066}
 </section></div>
 
 <section class="card" style="margin-top:18px"><h2>🤝 সাপোর্টের নিয়ম / Honest Support</h2><p class="muted">এখানে সাপোর্ট দেবে <b>আসল মানুষ, নিজের ইচ্ছায়</b> — কোনো ভুয়া ফলোয়ার, বট বা ফেক অ্যাকাউন্ট নয়। কত ফলোয়ার/ভিউ পাবে তার <b>কোনো গ্যারান্টি নেই</b>; ভালো কনটেন্ট আর অন্যদের সাপোর্ট করলেই মানুষ তোমাকে সাপোর্ট করতে আগ্রহী হবে। স্প্যাম কোরো না, প্রতিটি প্ল্যাটফর্মের নিয়ম মেনে চলো।</p></section>
-</main><footer><img src="logo.svg" width="60" style="border-radius:16px"><br><b>Support Hub</b><br>সবাই সবাইকে সাপোর্ট করো</footer><div class="toast" id="toast"></div>
+</main><footer><img src="logo.svg" width="60" style="border-radius:16px"><br><b>Support Hub</b><br>সবাই সবাইকে সাপোর্ট করো<br><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট<small>01842793958 — সমস্যা হলে যোগাযোগ করো</small></span></a></footer><div class="toast" id="toast"></div>
 <script>
 const PLATFORMS=[['Facebook','📘'],['YouTube','▶️'],['Instagram','📸'],['TikTok','🎵'],['LinkedIn','💼'],['GitHub','🐙'],['X (Twitter)','𝕏'],['Telegram','✈️'],['WhatsApp','💬'],['Pinterest','📌'],['Website','🌐'],['Other','🔗']];
 const icons=Object.fromEntries(PLATFORMS),KEY='supportHubV2';let filter='';
