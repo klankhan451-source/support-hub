@@ -30,11 +30,19 @@ footer .waBtn{margin:16px 0 6px}
 .platforms{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:12px 0}.plat{padding:9px 4px;border-radius:14px;font-size:12px}.plat span{font-size:13px}.plat svg{width:28px;height:28px;display:block;margin:0 auto 4px}.plat small{font-size:10px;color:#cbd5e1}
 .brandBadge{width:24px;height:24px;border-radius:7px;font-size:13px}.brandBadge svg{width:16px;height:16px}
 .pill{cursor:pointer;border:0;color:#fff;font:inherit}.bkashBox{margin:12px 0;padding:14px}.bkashNum{font-size:26px}
-.langBar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px;background:#ffffff10;border-bottom:1px solid #ffffff22}
 .langBtn{background:#1e293b;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:6px 10px;font-size:13px}
 .langBtn.active{outline:3px solid #ec4899;background:#7c3aed}
+.globeBtn{background:#1e293b;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:10px 14px;font-weight:800;font-size:15px}
+#globePanel{display:none;background:#0f172acc;border-bottom:1px solid #ffffff22;padding:12px 18px;max-height:60vh;overflow:auto}
+#globePanel.open{display:block}
+#globePanel input{max-width:520px;margin:0 auto 10px;display:block}
+.countryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:1120px;margin:auto}
+.countryItem{background:#1e293b;color:#fff;border:1px solid #ffffff2a;border-radius:14px;padding:10px;text-align:left;font-weight:700}
+.countryItem small{display:block;color:#cbd5e1;font-weight:600}
+.countryItem.active{outline:3px solid #ec4899;background:#7c3aed}
+#google_translate_element{display:none}.goog-te-banner-frame{display:none!important}body{top:0!important}
 </style></head><body>
-<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="pill" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" title="পয়েন্টের দাম দেখো">⭐ <span id="points">0</span> Points • দাম দেখো</button></div></header><div class="langBar" id="langBar" aria-label="Language / ভাষা"></div><div class="langBar" id="countryBar" aria-label="Country / দেশ"></div>
+<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="globeBtn" id="globeBtn" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="globeLabel">বাংলা</span> ▾</button><button class="pill" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" title="পয়েন্টের দাম দেখো">⭐ <span id="points">0</span> Points • দাম দেখো</button></div></header><div id="globePanel"><input id="countrySearch" placeholder="🔎 Search country / language / দেশ খুঁজো" oninput="renderCountries()"><div class="countryGrid" id="countryGrid"></div></div><div id="google_translate_element"></div>
 <main class="wrap">
 <section class="hero"><img src="logo.svg" alt="Support Hub — heart, person and support arrows logo">
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
@@ -48,14 +56,22 @@ footer .waBtn{margin:16px 0 6px}
 <div class="card"><h3>⭐ 1000 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="5">৳500</span></b><br>= <b>1000 ফলোয়ার / 1000 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
 </div>
 <p class="muted"><b>হিসাব সহজ:</b> 100 পয়েন্ট = 100 ফলোয়ার। পয়েন্ট কেনার জন্য bKash-এ টাকা পাঠিয়ে WhatsApp-এ স্ক্রিনশট পাঠাও। আসল মানুষ নিজের ইচ্ছায় সাপোর্ট করবে, তাই সংখ্যার গ্যারান্টি নেই।</p>
-<div class="bkashNum">bKash: 01842793958</div>
+<div id="intlPay" style="display:none">
+<div class="buySteps">
+<div class="card"><h3>🟡 Binance Pay</h3><p class="muted">Outside Bangladesh? Pay in <b>USDT / USD via Binance Pay</b>. Message on WhatsApp first to get the Binance Pay ID, then send the payment screenshot.</p></div>
+<div class="card"><h3>🔵 PayPal</h3><p class="muted">Or pay via <b>PayPal</b>. Message on WhatsApp first to get the PayPal payment link/email, then send the payment screenshot.</p></div>
+<div class="card"><h3>⭐ Points added</h3><p class="muted">After we verify your Binance / PayPal screenshot on WhatsApp, points are added and you can run your campaign.</p></div>
+</div>
+<p><a class="waBtn" href="https://wa.me/8801842793958?text=I%20want%20to%20buy%20points%20via%20Binance%20or%20PayPal" target="_blank" rel="noopener"><span class="waIcon">💬</span><span>WhatsApp: Binance / PayPal payment<small>01842793958 — get payment details + send screenshot</small></span></a></p>
+</div>
+<div id="bkashPay"><div class="bkashNum">bKash: 01842793958</div>
 <div class="buySteps">
 <div class="card"><h3>1️⃣ bKash-এ টাকা পাঠাও</h3><p class="muted">উপরের <b>01842793958</b> নম্বরে bKash দিয়ে টাকা পাঠাও।</p></div>
 <div class="card"><h3>2️⃣ WhatsApp-এ স্ক্রিনশট পাঠাও</h3><p class="muted">টাকা পাঠানোর পর পেমেন্টের <b>স্ক্রিনশট (প্রমাণ)</b> WhatsApp-এ পাঠাও, সাথে তোমার নাম আর কত পয়েন্ট চাও লিখে দাও।</p></div>
 <div class="card"><h3>3️⃣ পয়েন্ট পেয়ে যাও</h3><p class="muted">স্ক্রিনশট যাচাই করে তোমার অ্যাকাউন্টে পয়েন্ট যোগ করে দেওয়া হবে, তারপর ক্যাম্পেইন চালাতে পারবে।</p></div>
 </div>
 <p><a class="waBtn" href="https://wa.me/8801842793958?text=%E0%A6%86%E0%A6%AE%E0%A6%BF%20bKash-%E0%A6%8F%20%E0%A6%9F%E0%A6%BE%E0%A6%95%E0%A6%BE%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A7%9F%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A5%A4%20%E0%A6%AA%E0%A7%9F%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4%20%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BF%E0%A6%A8%E0%A6%B6%E0%A6%9F%20%E0%A6%A6%E0%A6%BF%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp-এ bKash পেমেন্ট স্ক্রিনশট পাঠাও 01842793958"><span class="waIcon">💬</span><span>WhatsApp-এ স্ক্রিনশট পাঠাও<small>bKash পেমেন্টের প্রমাণ পাঠাও: 01842793958</small></span></a></p>
-<p class="muted"><small>⚠️ টাকা পাঠানোর আগে নম্বরটা ভালো করে মিলিয়ে নাও: <b>01842793958</b>। ভুল নম্বরে টাকা গেলে ফেরত পাওয়া যাবে না।</small></p>
+<p class="muted"><small>⚠️ টাকা পাঠানোর আগে নম্বরটা ভালো করে মিলিয়ে নাও: <b>01842793958</b>। ভুল নম্বরে টাকা গেলে ফেরত পাওয়া যাবে না।</small></p></div>
 </section>
 
 <h2>🌐 কোন অ্যাকাউন্টে সাপোর্ট চাও? / Choose Platform</h2>
@@ -194,43 +210,54 @@ const I18N={
 };
 const LANG_IDX={en:0,hi:1,es:2,fr:3,ar:4,pt:5,ur:6,id:7};
 let origNodes=[];
-function collect(){origNodes=[];let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,#langBar'))continue;if(n.nodeValue.trim())origNodes.push([n,n.nodeValue])}}
-function applyLang(code){localStorage.setItem('supportHubLang',code);document.documentElement.lang=code;document.documentElement.dir=(code==='ar'||code==='ur')?'rtl':'ltr';
- document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===code));
+function collect(){origNodes=[];let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,#globePanel,header'))continue;if(n.nodeValue.trim())origNodes.push([n,n.nodeValue])}}
+function applyLang(code){if(code!=='bn'&&LANG_IDX[code]===undefined)code='en';localStorage.setItem('supportHubLang',code);document.documentElement.lang=code;document.documentElement.dir=(code==='ar'||code==='ur')?'rtl':'ltr';
+ let gl=document.getElementById('globeLabel'); if(gl&&window.LANG_NAME)gl.textContent=window.LANG_NAME[code]||code;
  origNodes.forEach(([node,orig])=>{let key=orig.trim();if(code==='bn'||!I18N[key]){node.nodeValue=orig}else{node.nodeValue=orig.replace(key,I18N[key][LANG_IDX[code]])}});
 }
-document.getElementById('langBar').innerHTML=LANGS.map(l=>`<button class="langBtn" data-lang="${l[0]}" onclick="applyLang('${l[0]}')">${l[1]} ${l[2]}</button>`).join('');
+
 collect();applyLang(localStorage.getItem('supportHubLang')||'bn');
 // re-collect after dynamic renders keep translations for static text
-new MutationObserver(()=>{let cur=localStorage.getItem('supportHubLang')||'bn';if(cur!=='bn'){collect();applyLang(cur)}}).observe(document.getElementById('list'),{childList:true});
+new MutationObserver(()=>{let cur=localStorage.getItem('supportHubLang')||'bn';if(cur!=='bn'&&LANG_IDX[cur]!==undefined){collect();applyLang(cur)}}).observe(document.getElementById('list'),{childList:true});
 </script>
 
 <script>
-// Country selector: currency prices + that country's IDs first
+// One global selector: every country, its language, currency, payment method
+// [code, country, langCode, language, symbol, ratePerUSD, currency]
 const COUNTRIES=[
- ['BD','🇧🇩','Bangladesh','৳',100,'BDT'],
- ['US','🇺🇸','USA','$',1,'USD'],
- ['GB','🇬🇧','UK','£',0.79,'GBP'],
- ['IN','🇮🇳','India','₹',83,'INR'],
- ['ES','🇪🇸','Spain','€',0.92,'EUR'],
- ['FR','🇫🇷','France','€',0.92,'EUR'],
- ['SA','🇸🇦','Saudi Arabia','﷼',3.75,'SAR'],
- ['PT','🇵🇹','Portugal','€',0.92,'EUR'],
- ['PK','🇵🇰','Pakistan','₨',278,'PKR'],
- ['ID','🇮🇩','Indonesia','Rp',16000,'IDR']
+['BD','Bangladesh','bn','বাংলা','৳',100,'BDT'],['IN','India','hi','हिन्दी','₹',83,'INR'],['PK','Pakistan','ur','اردو','₨',278,'PKR'],['NP','Nepal','ne','नेपाली','रू',133,'NPR'],['LK','Sri Lanka','si','සිංහල','Rs',300,'LKR'],['AF','Afghanistan','fa','فارسی','؋',70,'AFN'],['MM','Myanmar','my','မြန်မာ','K',2100,'MMK'],['KH','Cambodia','km','ខ្មែរ','៛',4100,'KHR'],['LA','Laos','lo','ລາວ','₭',21000,'LAK'],['TH','Thailand','th','ไทย','฿',36,'THB'],['VN','Vietnam','vi','Tiếng Việt','₫',25000,'VND'],['ID','Indonesia','id','Indonesia','Rp',16000,'IDR'],['MY','Malaysia','ms','Melayu','RM',4.7,'MYR'],['PH','Philippines','tl','Filipino','₱',58,'PHP'],['SG','Singapore','en','English','S$',1.34,'SGD'],['CN','China','zh-CN','中文','¥',7.2,'CNY'],['HK','Hong Kong','zh-TW','中文','HK$',7.8,'HKD'],['TW','Taiwan','zh-TW','中文','NT$',32,'TWD'],['JP','Japan','ja','日本語','¥',155,'JPY'],['KR','South Korea','ko','한국어','₩',1370,'KRW'],['MN','Mongolia','mn','Монгол','₮',3450,'MNT'],['KZ','Kazakhstan','kk','Қазақша','₸',470,'KZT'],['UZ','Uzbekistan','uz','O‘zbek','so‘m',12700,'UZS'],['AZ','Azerbaijan','az','Azərbaycan','₼',1.7,'AZN'],['GE','Georgia','ka','ქართული','₾',2.7,'GEL'],['AM','Armenia','hy','Հայերեն','֏',390,'AMD'],
+['US','USA','en','English','$',1,'USD'],['CA','Canada','en','English','C$',1.36,'CAD'],['MX','Mexico','es','Español','$',17,'MXN'],['BR','Brazil','pt','Português','R$',5.1,'BRL'],['AR','Argentina','es','Español','$',900,'ARS'],['CO','Colombia','es','Español','$',3900,'COP'],['PE','Peru','es','Español','S/',3.7,'PEN'],['CL','Chile','es','Español','$',930,'CLP'],['VE','Venezuela','es','Español','Bs',36,'VES'],['EC','Ecuador','es','Español','$',1,'USD'],['BO','Bolivia','es','Español','Bs',6.9,'BOB'],['GT','Guatemala','es','Español','Q',7.8,'GTQ'],['CU','Cuba','es','Español','$',24,'CUP'],['DO','Dominican Republic','es','Español','RD$',59,'DOP'],['HT','Haiti','ht','Kreyòl','G',132,'HTG'],['JM','Jamaica','en','English','J$',157,'JMD'],['TT','Trinidad and Tobago','en','English','TT$',6.8,'TTD'],
+['GB','UK','en','English','£',0.79,'GBP'],['IE','Ireland','en','English','€',0.92,'EUR'],['ES','Spain','es','Español','€',0.92,'EUR'],['FR','France','fr','Français','€',0.92,'EUR'],['PT','Portugal','pt','Português','€',0.92,'EUR'],['DE','Germany','de','Deutsch','€',0.92,'EUR'],['IT','Italy','it','Italiano','€',0.92,'EUR'],['NL','Netherlands','nl','Nederlands','€',0.92,'EUR'],['BE','Belgium','nl','Nederlands','€',0.92,'EUR'],['CH','Switzerland','de','Deutsch','CHF',0.88,'CHF'],['AT','Austria','de','Deutsch','€',0.92,'EUR'],['SE','Sweden','sv','Svenska','kr',10.4,'SEK'],['NO','Norway','no','Norsk','kr',10.7,'NOK'],['DK','Denmark','da','Dansk','kr',6.9,'DKK'],['FI','Finland','fi','Suomi','€',0.92,'EUR'],['PL','Poland','pl','Polski','zł',4,'PLN'],['UA','Ukraine','uk','Українська','₴',41,'UAH'],['RU','Russia','ru','Русский','₽',90,'RUB'],['GR','Greece','el','Ελληνικά','€',0.92,'EUR'],['CZ','Czechia','cs','Čeština','Kč',23,'CZK'],['RO','Romania','ro','Română','lei',4.6,'RON'],['HU','Hungary','hu','Magyar','Ft',360,'HUF'],['BG','Bulgaria','bg','Български','лв',1.8,'BGN'],['HR','Croatia','hr','Hrvatski','€',0.92,'EUR'],['RS','Serbia','sr','Српски','дин',108,'RSD'],['AL','Albania','sq','Shqip','L',92,'ALL'],['SK','Slovakia','sk','Slovenčina','€',0.92,'EUR'],['SI','Slovenia','sl','Slovenščina','€',0.92,'EUR'],['LT','Lithuania','lt','Lietuvių','€',0.92,'EUR'],['LV','Latvia','lv','Latviešu','€',0.92,'EUR'],['EE','Estonia','et','Eesti','€',0.92,'EUR'],['IS','Iceland','is','Íslenska','kr',138,'ISK'],['MT','Malta','mt','Malti','€',0.92,'EUR'],['CY','Cyprus','el','Ελληνικά','€',0.92,'EUR'],['LU','Luxembourg','fr','Français','€',0.92,'EUR'],
+['SA','Saudi Arabia','ar','العربية','﷼',3.75,'SAR'],['AE','UAE','ar','العربية','د.إ',3.67,'AED'],['QA','Qatar','ar','العربية','ر.ق',3.64,'QAR'],['KW','Kuwait','ar','العربية','د.ك',0.31,'KWD'],['OM','Oman','ar','العربية','ر.ع.',0.38,'OMR'],['EG','Egypt','ar','العربية','E£',48,'EGP'],['IQ','Iraq','ar','العربية','د.ع',1310,'IQD'],['JO','Jordan','ar','العربية','د.ا',0.71,'JOD'],['LB','Lebanon','ar','العربية','ل.ل',89500,'LBP'],['SY','Syria','ar','العربية','£',13000,'SYP'],['YE','Yemen','ar','العربية','﷼',250,'YER'],['PS','Palestine','ar','العربية','₪',3.7,'ILS'],['IL','Israel','he','עברית','₪',3.7,'ILS'],['TR','Turkey','tr','Türkçe','₺',34,'TRY'],['IR','Iran','fa','فارسی','﷼',42000,'IRR'],['MA','Morocco','ar','العربية','د.م.',10,'MAD'],['DZ','Algeria','ar','العربية','د.ج',134,'DZD'],['TN','Tunisia','ar','العربية','د.ت',3.1,'TND'],['SD','Sudan','ar','العربية','£',600,'SDG'],
+['NG','Nigeria','en','English','₦',1550,'NGN'],['KE','Kenya','sw','Kiswahili','KSh',129,'KES'],['ZA','South Africa','en','English','R',18,'ZAR'],['GH','Ghana','en','English','GH₵',15,'GHS'],['ET','Ethiopia','am','አማርኛ','Br',120,'ETB'],['TZ','Tanzania','sw','Kiswahili','TSh',2600,'TZS'],['UG','Uganda','en','English','USh',3700,'UGX'],['CM','Cameroon','fr','Français','FCFA',605,'XAF'],['SN','Senegal','fr','Français','CFA',605,'XOF'],['AO','Angola','pt','Português','Kz',910,'AOA'],['MZ','Mozambique','pt','Português','MT',64,'MZN'],
+['AU','Australia','en','English','A$',1.52,'AUD'],['NZ','New Zealand','en','English','NZ$',1.67,'NZD'],['FJ','Fiji','en','English','FJ$',2.24,'FJD']
 ];
-window.COUNTRY_FLAG=Object.fromEntries(COUNTRIES.map(c=>[c[0],c[1]]));
+window.COUNTRY_FLAG={};COUNTRIES.forEach(c=>{window.COUNTRY_FLAG[c[0]]=String.fromCodePoint(...[...c[0]].map(ch=>127397+ch.charCodeAt(0)))});
+window.LANG_NAME={};COUNTRIES.forEach(c=>{window.LANG_NAME[c[2]]=c[3]});
 window.selectedCountry=localStorage.getItem('supportHubCountry')||'BD';
-function fmtPrice(usd,c){let v=usd*c[4];let txt=(c[0]==='BD'||c[0]==='ID'||c[0]==='PK'||c[0]==='IN')?Math.round(v).toLocaleString():v.toFixed(2);return c[3]+txt+' '+c[5]}
+function fmtPrice(usd,c){let v=usd*c[5];let txt=v>=100?Math.round(v).toLocaleString():v.toFixed(2);return c[4]+txt+' '+c[6]}
+window.toggleGlobe=function(){document.getElementById('globePanel').classList.toggle('open');renderCountries()};
+window.renderCountries=function(){let q=(document.getElementById('countrySearch').value||'').toLowerCase();
+ document.getElementById('countryGrid').innerHTML=COUNTRIES.filter(c=>!q||(c[1]+' '+c[3]+' '+c[6]).toLowerCase().includes(q)).map(c=>`<button class="countryItem ${c[0]===window.selectedCountry?'active':''}" onclick="applyCountry('${c[0]}')">${window.COUNTRY_FLAG[c[0]]} ${c[1]}<small>${c[3]} • ${c[6]} • ${c[0]==='BD'?'bKash':'Binance / PayPal'}</small></button>`).join('')};
+function googleTranslate(lang){let combo=document.querySelector('.goog-te-combo');if(!combo)return false;combo.value=lang;combo.dispatchEvent(new Event('change'));return true}
 window.applyCountry=function(code){window.selectedCountry=code;localStorage.setItem('supportHubCountry',code);
  let c=COUNTRIES.find(x=>x[0]===code)||COUNTRIES[0];
- document.querySelectorAll('.countryBtn').forEach(b=>b.classList.toggle('active',b.dataset.country===code));
  document.querySelectorAll('.priceVal').forEach(el=>{el.textContent=fmtPrice(+el.dataset.usd,c)});
  let sel=document.getElementById('country'); if(sel) sel.value=code;
+ // Payment by country: Bangladesh = bKash, everywhere else = Binance + PayPal
+ document.getElementById('bkashPay').style.display=(code==='BD')?'':'none';
+ document.getElementById('intlPay').style.display=(code==='BD')?'none':'';
+ // Language: built-in translations first, Google Translate for all other languages, English fallback
+ let lang=c[2];localStorage.setItem('supportHubLang',lang);
+ if(lang==='bn'||LANG_IDX[lang]!==undefined){googleTranslate('');applyLang(lang)}
+ else{applyLang('bn');if(!googleTranslate(lang)){applyLang('en')}document.documentElement.lang=lang}
+ let gl=document.getElementById('globeLabel');if(gl)gl.textContent=window.COUNTRY_FLAG[code]+' '+c[3];
+ document.getElementById('globePanel').classList.remove('open');
  if(typeof render==='function') render();
 };
-document.getElementById('countryBar').innerHTML='<span style="align-self:center;font-weight:800">🌍 Country:</span>'+COUNTRIES.map(c=>`<button class="langBtn countryBtn" data-country="${c[0]}" onclick="applyCountry('${c[0]}')">${c[1]} ${c[2]} (${c[5]})</button>`).join('');
-document.getElementById('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]} ${c[2]}</option>`).join('');
-applyCountry(window.selectedCountry);
+document.getElementById('country').innerHTML=COUNTRIES.map(c=>`<option value="${c[0]}">${window.COUNTRY_FLAG[c[0]]} ${c[1]}</option>`).join('');
+renderCountries();applyCountry(window.selectedCountry);
 </script>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'bn',autoDisplay:false},'google_translate_element');let cur=localStorage.getItem('supportHubLang');if(cur&&cur!=='bn'&&LANG_IDX[cur]===undefined){setTimeout(()=>{let combo=document.querySelector('.goog-te-combo');if(combo){combo.value=cur;combo.dispatchEvent(new Event('change'))}},600)}}</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body></html>
