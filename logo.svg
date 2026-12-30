@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Support Hub logo">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".55" stop-color="#4c1d95"/><stop offset="1" stop-color="#9d174d"/></linearGradient>
+<linearGradient id="heart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#fb923c"/><stop offset="1" stop-color="#f43f5e"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" rx="118" fill="url(#bg)"/>
+<rect width="512" height="512" rx="118" fill="url(#glow)"/>
+<circle cx="256" cy="256" r="186" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="3"/>
+<!-- circular support arrows -->
+<path d="M118 196a150 150 0 0 1 238-82" fill="none" stroke="url(#ring)" stroke-width="34" stroke-linecap="round"/>
+<path d="M394 316a150 150 0 0 1-238 82" fill="none" stroke="url(#ring)" stroke-width="34" stroke-linecap="round"/>
+<path d="M356 66l22 76-76-22z" fill="#f472b6"/>
+<path d="M156 446l-22-76 76 22z" fill="#38bdf8"/>
+<!-- two people -->
+<circle cx="176" cy="252" r="34" fill="#7dd3fc"/>
+<path d="M118 356c8-46 108-46 116 0z" fill="#38bdf8"/>
+<circle cx="336" cy="252" r="34" fill="#f9a8d4"/>
+<path d="M278 356c8-46 108-46 116 0z" fill="#ec4899"/>
+<!-- heart between them -->
+<path d="M256 322c-52-36-84-61-84-98 0-28 21-48 48-48 15 0 29 8 36 20 7-12 21-20 36-20 27 0 48 20 48 48 0 37-32 62-84 98z" fill="url(#heart)" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+<!-- sparkles -->
+<path d="M256 92l7 20 20 7-20 7-7 20-7-20-20-7 20-7z" fill="#fde68a"/>
+<circle cx="104" cy="330" r="8" fill="#fde68a"/><circle cx="408" cy="182" r="8" fill="#7dd3fc"/>
+</svg>
