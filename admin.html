@@ -11,7 +11,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{text-align:center}.stat b{font-size:32px;display:block}
 .list{display:grid;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.handle{color:#93c5fd;word-break:break-all}
 .tag{display:inline-block;background:#ffffff18;padding:4px 9px;border-radius:999px;font-size:12px;margin:3px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:#16a34a;padding:13px 18px;border-radius:999px;font-weight:800;transition:.3s}
+.proofImg{width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid #ffffff33;background:#000}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:#16a34a;padding:13px 18px;border-radius:999px;font-weight:800;transition:.3s}
 .toast.show{transform:translate(-50%,0)}a{color:#93c5fd}</style></head><body>
 <main class="wrap">
 <div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:26px">Support Hub — Owner Panel</b><br><span class="muted">শুধু মালিকের জন্য / Owner only</span></div></div>
@@ -27,7 +27,13 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stApproved">0</b>✅ Approved</div>
 <div class="card stat"><b id="stCampaigns">0</b>🔥 Campaigns</div>
 <div class="card stat"><b id="stUsers">0</b>👥 Users</div>
+<div class="card stat"><b id="stProofs">0</b>📸 Proof Pending</div>
 </section>
+
+<section class="card"><h2>📸 Screenshot Proof — ফ্রি সাপোর্টের প্রমাণ</h2>
+<p class="muted">Follow / Comment-এর স্ক্রিনশট দেখো। ঠিক থাকলে <b>Approve (+1 পয়েন্ট)</b>, ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
+<div class="list" id="proofList"></div>
+<h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Proof History</h3><div class="list" id="proofHistory"></div></section>
 
 <section class="card"><h2>⏳ Pending লিংক — Approve / Reject</h2><div class="list" id="pendingList"></div></section>
 
@@ -44,9 +50,10 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <script>
 const KEY='supportHubV2',PIN='1234';
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{}};
+if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{},proofs:[]};
+if(!state.proofs)state.proofs=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
 function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function handleOf(x){if(x.handle)return x.handle.startsWith('@')?x.handle:'@'+x.handle;try{let u=new URL(x.url),p=u.pathname.split('/').filter(Boolean);let h=p[p.length-1]||u.hostname;return h.startsWith('@')?h:'@'+h}catch(e){return ''}}
 window.unlock=()=>{if($('pin').value!==PIN)return toast('ভুল PIN ❌');$('loginCard').style.display='none';$('panel').style.display='block';render()};
@@ -57,16 +64,36 @@ function row(x,pending){return `<article class="card" style="margin:0"><h3 style
 <div class="actions"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button class="secondary">চেক করো ↗</button></a>
 ${pending?`<button class="gold" onclick="approveLink('${x.id}')">✅ Approve</button>`:''}
 <button class="secondary" onclick="removeLink('${x.id}')">🗑️ ${pending?'Reject':'সরাও'}</button></div></article>`}
+
+function proofRow(pr,pending){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📸 ${esc(pr.submitter)} <span class="muted">→ সাপোর্ট করেছে</span> ${esc(pr.targetName)} <span class="handle">${esc(pr.handle||'')}</span></h3>
+<span class="tag">${esc(pr.platform)}</span><span class="tag">কাজ: ${esc(pr.want)}</span><span class="tag">${pending?'⏳ Pending':pr.status==='approved'?'✅ Approved (+1)':'❌ Rejected (0)'}</span><span class="tag">${esc((pr.time||'').slice(0,16).replace('T',' '))}</span>
+<p class="muted"><span class="handle">${esc(pr.url)}</span></p>
+<a href="${pr.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${pr.image}" alt="Screenshot proof by ${esc(pr.submitter)}"></a>
+${pending?`<div class="actions"><button class="gold" onclick="approveProof('${pr.id}')">✅ Approve — +1 পয়েন্ট দাও</button><button class="secondary" onclick="rejectProof('${pr.id}')">❌ Reject — পয়েন্ট নয়</button><a href="${esc(pr.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি চেক করো ↗</button></a></div>`:''}</article>`}
 function render(){
 let p=state.links.filter(x=>x.status==='pending'),a=state.links.filter(x=>x.status==='approved');
 let names=[...new Set([...state.links.map(x=>x.name),...Object.keys(state.users)])];
 $('stPending').textContent=p.length;$('stApproved').textContent=a.length;
 $('stCampaigns').textContent=state.campaigns.length;$('stUsers').textContent=names.length;
+let pp=state.proofs.filter(x=>x.status==='pending'),ph=state.proofs.filter(x=>x.status!=='pending');
+$('stProofs').textContent=pp.length;
+$('proofList').innerHTML=pp.length?pp.map(x=>proofRow(x,true)).join(''):'<p class="muted">Pending স্ক্রিনশট প্রমাণ নেই।</p>';
+$('proofHistory').innerHTML=ph.length?ph.slice(0,20).map(x=>proofRow(x,false)).join(''):'<p class="muted">এখনো কোনো সিদ্ধান্ত হয়নি।</p>';
 $('pendingList').innerHTML=p.length?p.map(x=>row(x,true)).join(''):'<p class="muted">Pending নেই।</p>';
 $('approvedList').innerHTML=a.length?a.map(x=>row(x,false)).join(''):'<p class="muted">Approved লিংক নেই।</p>';
 $('userList').innerHTML=names.length?names.map(n=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(n)}</h3><span class="tag">⭐ ${state.users[n]||0} পয়েন্ট</span>
 <div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>';
 save()}
+
+window.approveProof=id=>{let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='approved';pr.decidedAt=new Date().toISOString();
+state.points=(state.points||0)+1;state.supportsGiven=(state.supportsGiven||0)+1;
+state.users[pr.submitter]=(state.users[pr.submitter]||0)+1;
+state.supported[pr.linkId]='approved';
+let x=state.links.find(v=>v.id===pr.linkId);if(x)x.supports=(x.supports||0)+1;
+render();toast('✅ Proof Approve — '+pr.submitter+' +1 পয়েন্ট পেয়েছে ⭐')};
+window.rejectProof=id=>{let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='rejected';pr.decidedAt=new Date().toISOString();
+if(state.supported[pr.linkId]==='proof-pending')state.supported[pr.linkId]='rejected';
+render();toast('❌ Proof Reject — কোনো পয়েন্ট দেওয়া হয়নি')};
 window.approveLink=id=>{let x=state.links.find(v=>v.id===id);if(x)x.status='approved';render();toast('Approve হয়েছে ✅')};
 window.removeLink=id=>{state.links=state.links.filter(v=>v.id!==id);render();toast('সরানো হয়েছে')};
 window.quickGive=n=>{state.users[n]=(state.users[n]||0)+100;render();toast('+100 পয়েন্ট: '+n)};
