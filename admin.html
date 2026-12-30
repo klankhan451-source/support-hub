@@ -47,7 +47,13 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stCampaigns">0</b>🔥 Campaigns</div>
 <div class="card stat"><b id="stUsers">0</b>👥 Users</div>
 <div class="card stat"><b id="stProofs">0</b>📸 Proof Pending</div>
+<div class="card stat"><b id="stPayments">0</b>🧾 Payment Pending</div>
 </section>
+
+<section class="card"><h2>🧾 Pending পেমেন্ট — টাকার স্ক্রিনশট চেক করো</h2>
+<p class="muted">bKash / PayPal / Binance পেমেন্টের স্ক্রিনশট দেখো। টাকা ঠিকমতো এসেছে নিশ্চিত হলে <b>Approve</b> — পয়েন্ট user-এর অ্যাকাউন্টে যোগ হবে। ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
+<div class="list" id="paymentList"></div>
+<h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Payment History</h3><div class="list" id="paymentHistory"></div></section>
 
 <section class="card"><h2>📸 Screenshot Proof — ফ্রি সাপোর্টের প্রমাণ</h2>
 <p class="muted">Follow / Comment-এর স্ক্রিনশট দেখো। ঠিক থাকলে <b>Approve (+1 পয়েন্ট)</b>, ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
@@ -62,7 +68,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 
 <section class="card"><h2>✅ Approved লিংক</h2><div class="list" id="approvedList"></div></section>
 
-<section class="card"><h2>👥 Users &amp; Points — পয়েন্ট দাও</h2><div class="list" id="userList"></div>
+<section class="card"><h2>👥 Users &amp; Points — পয়েন্ট দাও</h2><div class="actions" style="margin-bottom:12px"><button class="gold" onclick="downloadUsersExcel()">📥 Download Excel — সব User-এর নাম, Email, পয়েন্ট</button></div><div class="list" id="userList"></div>
 <label>নাম / Email (database user)</label><input id="giveName" placeholder="যেমন: Khorshed Alam বা user@example.com">
 <label>পয়েন্ট / Points</label><input id="givePoints" type="number" value="100" min="1">
 <button class="primary" onclick="givePoints()">পয়েন্ট দাও 🎁</button></section>
@@ -74,7 +80,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 const KEY='supportHubV2',PIN='1234';
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{},proofs:[]};
-if(!state.proofs)state.proofs=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
+if(!state.proofs)state.proofs=[];if(!state.payments)state.payments=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){if(window.DB_CONFIGURED)return true;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
 function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -100,6 +106,10 @@ state.campaigns=(cr.data||[]).map(c=>({id:c.id,ownerId:c.owner_id,title:c.title,
 let linkById=Object.fromEntries(state.links.map(x=>[x.id,x]));
 state.proofs=await Promise.all((pr.data||[]).map(async x=>{let signed=await sb.storage.from('proofs').createSignedUrl(x.image_path,3600);let l=linkById[x.link_id]||{};
 return{id:x.id,linkId:x.link_id,submitter:x.submitter_name,profileUrl:x.profile_url||'',targetName:l.name||'',handle:l.handle||'',platform:l.platform||'',want:l.want||'',url:l.url||'',image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
+let payr=await sb.from('payments').select('*').order('created_at',{ascending:false});
+if(payr.error){console.error(payr.error);state.payments=[]}
+else state.payments=await Promise.all((payr.data||[]).map(async x=>{let signed=await sb.storage.from('payments').createSignedUrl(x.image_path,3600);
+return{id:x.id,userId:x.user_id,name:x.name,email:x.email,tier:x.tier,points:x.points,amountText:x.amount_text||'',method:x.method,image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
 state.profiles=ur.data||[];state.users={};state.userIds={};
 state.profiles.forEach(u=>{let n=u.display_name||u.email;state.users[n]=u.points;state.userIds[n]=u.id});
 $('loginCard').style.display='none';$('panel').style.display='block';render()}
@@ -124,6 +134,11 @@ function proofRow(pr,pending){return `<article class="card" style="margin:0"><h3
 <a href="${pr.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${pr.image}" alt="Screenshot proof by ${esc(pr.submitter)}"></a>
 ${pending?`<div class="actions"><button class="gold" onclick="approveProof('${pr.id}')">✅ Approve — +1 পয়েন্ট দাও</button><button class="secondary" onclick="rejectProof('${pr.id}')">❌ Reject — পয়েন্ট নয়</button><a href="${esc(pr.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি চেক করো ↗</button></a></div>`:''}</article>`}
 
+function paymentRow(p,pending){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">🧾 ${esc(p.name)} <span class="handle">${esc(p.email)}</span></h3>
+<span class="tag">⭐ ${p.points} পয়েন্ট</span><span class="tag">${esc(p.method||'')}</span>${p.amountText?`<span class="tag">${esc(p.amountText)}</span>`:''}<span class="tag">${pending?'⏳ Pending':p.status==='approved'?'✅ Approved (পয়েন্ট গেছে)':'❌ Rejected (পয়েন্ট নেই)'}</span><span class="tag">${esc((p.time||'').slice(0,16).replace('T',' '))}</span>
+<a href="${p.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${p.image}" alt="Payment screenshot by ${esc(p.name)}"></a>
+${pending?`<div class="actions"><button class="gold" onclick="approvePayment('${p.id}')">✅ Approve — ${p.points} পয়েন্ট দাও</button><button class="secondary" onclick="rejectPayment('${p.id}')">❌ Reject — পয়েন্ট নয়</button></div>`:''}</article>`}
+
 function campaignRow(c){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📣 ${esc(c.title)}</h3>
 <span class="tag">${esc(c.platform)}</span><span class="tag">চায়: ${esc(c.want||'Follow')}</span><span class="tag">লক্ষ্য ${c.target}</span><span class="tag">⭐ ${c.points} পয়েন্ট</span>
 <p class="muted"><span class="handle">${esc(c.url)}</span></p>
@@ -138,16 +153,27 @@ $('stCampaigns').textContent=state.campaigns.filter(c=>!c.status||c.status==='pe
 let pc=state.campaigns.filter(c=>!c.status||c.status==='pending');$('campaignList').innerHTML=pc.length?pc.map(c=>campaignRow(c)).join(''):'<p class="muted">Pending ক্যাম্পেইন নেই।</p>';
 let pp=state.proofs.filter(x=>x.status==='pending'),ph=state.proofs.filter(x=>x.status!=='pending');
 $('stProofs').textContent=pp.length;
+let payp=(state.payments||[]).filter(x=>x.status==='pending'),payh=(state.payments||[]).filter(x=>x.status!=='pending');
+$('stPayments').textContent=payp.length;
+$('paymentList').innerHTML=payp.length?payp.map(x=>paymentRow(x,true)).join(''):'<p class="muted">Pending পেমেন্ট নেই।</p>';
+$('paymentHistory').innerHTML=payh.length?payh.slice(0,20).map(x=>paymentRow(x,false)).join(''):'<p class="muted">এখনো কোনো পেমেন্টের সিদ্ধান্ত হয়নি।</p>';
 $('proofList').innerHTML=pp.length?pp.map(x=>proofRow(x,true)).join(''):'<p class="muted">Pending স্ক্রিনশট প্রমাণ নেই।</p>';
 $('proofHistory').innerHTML=ph.length?ph.slice(0,20).map(x=>proofRow(x,false)).join(''):'<p class="muted">এখনো কোনো সিদ্ধান্ত হয়নি।</p>';
 $('pendingList').innerHTML=p.length?p.map(x=>row(x,true)).join(''):'<p class="muted">Pending নেই।</p>';
 $('approvedList').innerHTML=a.length?a.map(x=>row(x,false)).join(''):'<p class="muted">Approved লিংক নেই।</p>';
-if(window.DB_CONFIGURED){let us=state.profiles||[];$('userList').innerHTML=us.length?us.map(u=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(u.display_name||u.email)}</h3><span class="handle">${esc(u.email)}</span><br><span class="tag">⭐ ${u.points} পয়েন্ট</span>${u.is_admin?'<span class="tag">👑 Admin</span>':''}
+if(window.DB_CONFIGURED){let us=state.profiles||[];$('userList').innerHTML=us.length?us.map(u=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">${u.photo_url?`<img src="${esc(u.photo_url)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px">`:'👤'} ${esc(u.display_name||u.email)}</h3><span class="handle">${esc(u.email)}</span><br><span class="tag">⭐ ${u.points} পয়েন্ট</span>${u.age?`<span class="tag">🎂 বয়স / Age: ${esc(u.age)}</span>`:''}${u.country?`<span class="tag">🌍 ${esc(u.country)}</span>`:''}${u.created_at?`<span class="tag">📅 ${esc(String(u.created_at).slice(0,10))}</span>`:''}${u.is_admin?'<span class="tag">👑 Admin</span>':''}
 <div class="actions"><button class="gold" onclick="quickGive('${u.id}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 else{$('userList').innerHTML=names.length?names.map(n=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(n)}</h3><span class="tag">⭐ ${state.users[n]||0} পয়েন্ট</span>
 <div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 save()}
 
+window.approvePayment=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_payment',{p_payment_id:id}),'✅ Payment Approve — পয়েন্ট যোগ হয়েছে ⭐');
+let p=(state.payments||[]).find(v=>v.id===id);if(!p||p.status!=='pending')return;p.status='approved';p.decidedAt=new Date().toISOString();
+state.users[p.name]=(state.users[p.name]||0)+p.points;state.points=(state.points||0)+p.points;
+render();toast('✅ Payment Approve — '+p.name+' '+p.points+' পয়েন্ট পেয়েছে ⭐')};
+window.rejectPayment=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_payment',{p_payment_id:id}),'❌ Payment Reject — পয়েন্ট নেই');
+let p=(state.payments||[]).find(v=>v.id===id);if(!p||p.status!=='pending')return;p.status='rejected';p.decidedAt=new Date().toISOString();
+render();toast('❌ Payment Reject — কোনো পয়েন্ট দেওয়া হয়নি')};
 window.approveProof=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_proof',{p_proof_id:id}),'✅ Proof Approve — +1 পয়েন্ট গেছে ⭐');let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='approved';pr.decidedAt=new Date().toISOString();
 state.points=(state.points||0)+1;state.supportsGiven=(state.supportsGiven||0)+1;
 state.users[pr.submitter]=(state.users[pr.submitter]||0)+1;
@@ -168,4 +194,17 @@ window.approveCampaign=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('
 let c=state.campaigns.find(v=>v.id===id);if(c)c.status='approved';render();toast('Campaign Approve হয়েছে ✅')};
 window.rejectCampaign=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_campaign',{p_campaign_id:id}),'Campaign Reject — পয়েন্ট ফেরত গেছে');
 state.campaigns=state.campaigns.filter(v=>v.id!==id);render();toast('Campaign Reject হয়েছে')};
+
+window.downloadUsersExcel=function(){
+ let rows;
+ if(window.DB_CONFIGURED){rows=(state.profiles||[]).map(u=>[u.display_name||'',u.email||'',u.age||'',u.points??0,u.country||'',u.created_at?String(u.created_at).slice(0,10):'',u.is_admin?'Admin':'User'])}
+ else{rows=Object.keys(state.users||{}).map(n=>[n,'','',state.users[n]||0,'','','User'])}
+ if(!rows.length)return toast('User নেই — download করার কিছু নেই');
+ let head=['Name','Email','Age','Points','Country','Joined Date','Role'];
+ let csv='\ufeff'+[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ let blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='support-hub-users-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast('✅ Excel file download হয়েছে — '+rows.length+' জন User')};
 </script></body></html>

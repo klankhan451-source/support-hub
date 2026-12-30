@@ -83,9 +83,11 @@ $$;
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, display_name)
+  insert into public.profiles (id, email, display_name, country, age)
   values (new.id, new.email,
-          coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email,'@',1)))
+          coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email,'@',1)),
+          new.raw_user_meta_data->>'country',
+          nullif(new.raw_user_meta_data->>'age','')::integer)
   on conflict (id) do nothing;
   return new;
 end; $$;
@@ -255,6 +257,88 @@ create policy proofs_delete_own_or_admin on storage.objects for delete to authen
   using (bucket_id = 'proofs'
          and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
+-- ---------- Payments: buy-points screenshot, admin approve = points ----------
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  name text not null,
+  email text not null,
+  tier integer not null check (tier in (100,500,1000)),
+  points integer not null check (points in (100,500,1000)),
+  amount_text text,
+  method text not null check (method in ('bKash','PayPal','Binance')),
+  image_path text not null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  decided_by uuid references public.profiles(id),
+  check (points = tier)
+);
+alter table public.payments enable row level security;
+
+-- payments: owner and admin only; a logged-in user submits own pending
+-- payment (points must equal the tier, screenshot in own storage folder);
+-- approve/reject only through RPCs below (so points are added atomically)
+drop policy if exists payments_select on public.payments;
+create policy payments_select on public.payments for select
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists payments_insert on public.payments;
+create policy payments_insert on public.payments for insert to authenticated
+  with check (user_id = auth.uid() and status = 'pending' and points = tier
+              and split_part(image_path,'/',1) = auth.uid()::text);
+
+grant select, insert on public.payments to authenticated;
+
+-- Approve payment: add the tier points to the buyer + transaction record
+create or replace function public.approve_payment(p_payment_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_user uuid; v_points integer; v_method text;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  update public.payments
+     set status = 'approved', decided_at = now(), decided_by = auth.uid()
+   where id = p_payment_id and status = 'pending'
+   returning user_id, points, method into v_user, v_points, v_method;
+  if not found then raise exception 'payment not pending'; end if;
+  update public.profiles set points = points + v_points where id = v_user;
+  if not found then raise exception 'user not found'; end if;
+  insert into public.point_transactions(user_id, amount, reason)
+    values (v_user, v_points, 'payment approved (' || coalesce(v_method,'') || ')');
+end; $$;
+
+create or replace function public.reject_payment(p_payment_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  update public.payments
+     set status = 'rejected', decided_at = now(), decided_by = auth.uid()
+   where id = p_payment_id and status = 'pending';
+  if not found then raise exception 'payment not pending'; end if;
+end; $$;
+
+grant execute on function public.approve_payment(uuid) to authenticated;
+grant execute on function public.reject_payment(uuid) to authenticated;
+
+-- ---------- Payment screenshot storage bucket (private) ----------
+-- Files live at: payments/<user-id>/<tier>-<timestamp>.jpg
+insert into storage.buckets (id, name, public)
+values ('payments', 'payments', false)
+on conflict (id) do nothing;
+
+drop policy if exists payments_upload_own on storage.objects;
+create policy payments_upload_own on storage.objects for insert to authenticated
+  with check (bucket_id = 'payments' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists payments_read_own_or_admin on storage.objects;
+create policy payments_read_own_or_admin on storage.objects for select to authenticated
+  using (bucket_id = 'payments'
+         and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+drop policy if exists payments_delete_own_or_admin on storage.objects;
+create policy payments_delete_own_or_admin on storage.objects for delete to authenticated
+  using (bucket_id = 'payments'
+         and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
 -- ---------- Seed: Affiliate Launch Lab links (approved, public) ----------
 insert into public.links (name, handle, platform, url, want, description, country, status)
 select 'Affiliate Launch Lab','@AffiliateLaunchLab','Facebook',
@@ -273,3 +357,27 @@ where not exists (select 1 from public.links where url = 'https://www.youtube.co
 --   update public.profiles set is_admin = true
 --    where email = 'OWNER_EMAIL_HERE';
 -- ============================================================
+
+-- ===== Login gate: age + photo + forgot-password profile save =====
+alter table public.profiles add column if not exists age integer;
+alter table public.profiles add column if not exists photo_url text;
+insert into storage.buckets (id, name, public) values ('avatars','avatars',true)
+on conflict (id) do update set public = true;
+drop policy if exists avatars_upload_own on storage.objects;
+create policy avatars_upload_own on storage.objects for insert to authenticated
+  with check (bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists avatars_update_own on storage.objects;
+create policy avatars_update_own on storage.objects for update to authenticated
+  using (bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text)
+  with check (bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists avatars_read_public on storage.objects;
+create policy avatars_read_public on storage.objects for select
+  using (bucket_id='avatars');
+create or replace function public.update_my_profile(p_age integer, p_photo_url text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'login required'; end if;
+  update public.profiles set age = p_age, photo_url = p_photo_url where id = auth.uid();
+  if not found then raise exception 'profile not found'; end if;
+end; $$;
+grant execute on function public.update_my_profile(integer,text) to authenticated;
