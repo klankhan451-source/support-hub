@@ -1,5 +1,19 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Support Hub — Owner Panel</title><link rel="icon" href="logo.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   SUPABASE CONFIG — paste the real publishable values here.
+   Supabase Dashboard -> Project Settings -> API:
+   - SUPABASE_URL      = Project URL
+   - SUPABASE_ANON_KEY = anon / publishable key ONLY
+   NEVER paste the service_role / secret key in this file.
+   Until these are replaced, the app runs in local demo mode.
+   ============================================================ */
+window.SUPABASE_URL = 'https://txeaqsbgbbmwkcpkhyzz.supabase.co';
+window.SUPABASE_ANON_KEY = 'sb_publishable_q8GN1taQGWXLHelIX0IEcQ_NS1cyJsz';
+</script>
+
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;color:#fff;background:radial-gradient(900px 500px at 15% -5%,#7c3aed55,transparent 60%),radial-gradient(800px 480px at 90% 0%,#ec489944,transparent 60%),#070b1a}
 .wrap{max-width:960px;margin:auto;padding:22px}.brand{display:flex;gap:14px;align-items:center}.brand img{width:64px;height:64px;border-radius:18px;box-shadow:0 16px 40px #ec489966}
 .card{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 18px 44px #00000055}
@@ -16,10 +30,15 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <main class="wrap">
 <div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:26px">Support Hub — Owner Panel</b><br><span class="muted">শুধু মালিকের জন্য / Owner only</span></div></div>
 
-<section class="card" id="loginCard"><h2>🔐 PIN দাও</h2>
-<p class="muted">সঠিক PIN ছাড়া প্যানেল খুলবে না।</p>
+<section class="card" id="loginCard"><h2>🔐 Admin Login</h2>
+<p class="muted" id="adminStatus">Supabase database connect থাকলে admin email + password দিয়ে login করো। শুধু <b>is_admin</b> user-ই প্যানেল খুলতে পারবে।</p>
+<label>Admin Email</label><input id="adminEmail" type="email" placeholder="admin@example.com" autocomplete="email">
+<label>Password</label><input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password">
+<button class="primary" onclick="loginDb()">Database Admin Login</button>
+<hr style="border-color:#ffffff22;margin:22px 0">
+<p class="muted">Database connect না থাকলে local demo PIN:</p>
 <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
-<button class="primary" onclick="unlock()">প্যানেল খুলো</button></section>
+<button class="primary" onclick="unlock()">Local PIN দিয়ে খুলো</button></section>
 
 <div id="panel" style="display:none">
 <section class="stats">
@@ -35,12 +54,16 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="list" id="proofList"></div>
 <h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Proof History</h3><div class="list" id="proofHistory"></div></section>
 
+<section class="card"><h2>📣 Pending ক্যাম্পেইন — Approve / Reject</h2>
+<p class="muted">Approve করলে ক্যাম্পেইন সবার উপরে দেখাবে। Reject করলে খরচ করা পয়েন্ট user-কে ফেরত যাবে।</p>
+<div class="list" id="campaignList"></div></section>
+
 <section class="card"><h2>⏳ Pending লিংক — Approve / Reject</h2><div class="list" id="pendingList"></div></section>
 
 <section class="card"><h2>✅ Approved লিংক</h2><div class="list" id="approvedList"></div></section>
 
 <section class="card"><h2>👥 Users &amp; Points — পয়েন্ট দাও</h2><div class="list" id="userList"></div>
-<label>নাম / Name</label><input id="giveName" placeholder="যেমন: Khorshed Alam">
+<label>নাম / Email (database user)</label><input id="giveName" placeholder="যেমন: Khorshed Alam বা user@example.com">
 <label>পয়েন্ট / Points</label><input id="givePoints" type="number" value="100" min="1">
 <button class="primary" onclick="givePoints()">পয়েন্ট দাও 🎁</button></section>
 
@@ -53,10 +76,40 @@ let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{},proofs:[]};
 if(!state.proofs)state.proofs=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+function save(){if(window.DB_CONFIGURED)return true;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
 function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function handleOf(x){if(x.handle)return x.handle.startsWith('@')?x.handle:'@'+x.handle;try{let u=new URL(x.url),p=u.pathname.split('/').filter(Boolean);let h=p[p.length-1]||u.hostname;return h.startsWith('@')?h:'@'+h}catch(e){return ''}}
-window.unlock=()=>{if($('pin').value!==PIN)return toast('ভুল PIN ❌');$('loginCard').style.display='none';$('panel').style.display='block';render()};
+
+/* ===== Supabase admin (falls back to local PIN demo) ===== */
+window.DB_CONFIGURED=/^https:\/\/.+\.supabase\.co$/.test(window.SUPABASE_URL||'')&&(window.SUPABASE_ANON_KEY||'').length>30&&!String(window.SUPABASE_ANON_KEY).includes('PASTE_');
+let sb=null,currentUser=null,currentProfile=null;
+if(!window.DB_CONFIGURED){let el=document.getElementById('adminStatus');if(el)el.innerHTML='⚠️ <b>Database এখনো connect হয়নি</b> — local demo mode। Supabase URL + anon key বসালে email login + shared database চালু হবে। ততদিন নিচের PIN দিয়ে local panel খুলবে।'}
+function dbReady(){return window.DB_CONFIGURED&&sb}
+async function loadAdminDb(){if(!dbReady()||!currentUser)return;
+let {data:prof,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
+if(error||!prof||!prof.is_admin){toast('এই account admin নয় ❌ is_admin চালু করতে হবে');$('adminStatus').textContent='Login হয়েছে, কিন্তু এই account admin নয়। Supabase SQL-এ profiles.is_admin = true করতে হবে।';return}
+currentProfile=prof;
+let [lr,cr,pr,ur]=await Promise.all([
+sb.from('links').select('*').order('created_at',{ascending:false}),
+sb.from('campaigns').select('*').order('created_at',{ascending:false}),
+sb.from('proofs').select('*').order('created_at',{ascending:false}),
+sb.from('profiles').select('*').order('created_at',{ascending:true})]);
+if(lr.error||cr.error||pr.error||ur.error){toast('Database load হয়নি');console.error(lr.error,cr.error,pr.error,ur.error);return}
+state.links=(lr.data||[]).map(x=>({id:x.id,name:x.name,handle:x.handle,platform:x.platform,url:x.url,want:x.want,desc:x.description,supports:x.supports,status:x.status,country:x.country}));
+state.campaigns=(cr.data||[]).map(c=>({id:c.id,ownerId:c.owner_id,title:c.title,platform:c.platform,url:c.url,want:c.want,target:c.target,points:c.points_spent,status:c.status,handle:c.handle||''}));
+let linkById=Object.fromEntries(state.links.map(x=>[x.id,x]));
+state.proofs=await Promise.all((pr.data||[]).map(async x=>{let signed=await sb.storage.from('proofs').createSignedUrl(x.image_path,3600);let l=linkById[x.link_id]||{};
+return{id:x.id,linkId:x.link_id,submitter:x.submitter_name,targetName:l.name||'',handle:l.handle||'',platform:l.platform||'',want:l.want||'',url:l.url||'',image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
+state.profiles=ur.data||[];state.users={};state.userIds={};
+state.profiles.forEach(u=>{let n=u.display_name||u.email;state.users[n]=u.points;state.userIds[n]=u.id});
+$('loginCard').style.display='none';$('panel').style.display='block';render()}
+window.loginDb=async()=>{if(!window.DB_CONFIGURED)return toast('Database এখনো connect হয়নি — local PIN ব্যবহার করো');
+if(!window.supabase)return toast('Supabase load হয়নি');
+sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let {data,error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});
+if(error)return toast(error.message);currentUser=data.user;await loadAdminDb()};
+async function dbAction(fn,msg){try{let r=await fn();if(r&&r.error)throw r.error;await loadAdminDb();toast(msg)}catch(e){console.error(e);toast('হয়নি: '+(e.message||e))}}
+window.unlock=()=>{if(window.DB_CONFIGURED)return toast('Database mode-এ email login লাগবে, PIN নয়');if($('pin').value!==PIN)return toast('ভুল PIN ❌');$('loginCard').style.display='none';$('panel').style.display='block';render()};
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 function row(x,pending){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">${esc(x.name)} <span class="handle">${esc(handleOf(x))}</span></h3>
 <span class="tag">${esc(x.platform)}</span><span class="tag">চায়: ${esc(x.want)}</span><span class="tag">❤️ ${x.supports||0}</span>
@@ -70,32 +123,49 @@ function proofRow(pr,pending){return `<article class="card" style="margin:0"><h3
 <p class="muted"><span class="handle">${esc(pr.url)}</span></p>
 <a href="${pr.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${pr.image}" alt="Screenshot proof by ${esc(pr.submitter)}"></a>
 ${pending?`<div class="actions"><button class="gold" onclick="approveProof('${pr.id}')">✅ Approve — +1 পয়েন্ট দাও</button><button class="secondary" onclick="rejectProof('${pr.id}')">❌ Reject — পয়েন্ট নয়</button><a href="${esc(pr.url)}" target="_blank" rel="noopener"><button class="secondary">আইডি চেক করো ↗</button></a></div>`:''}</article>`}
+
+function campaignRow(c){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📣 ${esc(c.title)}</h3>
+<span class="tag">${esc(c.platform)}</span><span class="tag">চায়: ${esc(c.want||'Follow')}</span><span class="tag">লক্ষ্য ${c.target}</span><span class="tag">⭐ ${c.points} পয়েন্ট</span>
+<p class="muted"><span class="handle">${esc(c.url)}</span></p>
+<div class="actions"><a href="${esc(c.url)}" target="_blank" rel="noopener"><button class="secondary">চেক করো ↗</button></a>
+<button class="gold" onclick="approveCampaign('${c.id}')">✅ Approve</button>
+<button class="secondary" onclick="rejectCampaign('${c.id}')">❌ Reject (পয়েন্ট ফেরত)</button></div></article>`}
 function render(){
 let p=state.links.filter(x=>x.status==='pending'),a=state.links.filter(x=>x.status==='approved');
 let names=[...new Set([...state.links.map(x=>x.name),...Object.keys(state.users)])];
 $('stPending').textContent=p.length;$('stApproved').textContent=a.length;
-$('stCampaigns').textContent=state.campaigns.length;$('stUsers').textContent=names.length;
+$('stCampaigns').textContent=state.campaigns.filter(c=>!c.status||c.status==='pending').length;$('stUsers').textContent=window.DB_CONFIGURED?(state.profiles||[]).length:names.length;
+let pc=state.campaigns.filter(c=>!c.status||c.status==='pending');$('campaignList').innerHTML=pc.length?pc.map(c=>campaignRow(c)).join(''):'<p class="muted">Pending ক্যাম্পেইন নেই।</p>';
 let pp=state.proofs.filter(x=>x.status==='pending'),ph=state.proofs.filter(x=>x.status!=='pending');
 $('stProofs').textContent=pp.length;
 $('proofList').innerHTML=pp.length?pp.map(x=>proofRow(x,true)).join(''):'<p class="muted">Pending স্ক্রিনশট প্রমাণ নেই।</p>';
 $('proofHistory').innerHTML=ph.length?ph.slice(0,20).map(x=>proofRow(x,false)).join(''):'<p class="muted">এখনো কোনো সিদ্ধান্ত হয়নি।</p>';
 $('pendingList').innerHTML=p.length?p.map(x=>row(x,true)).join(''):'<p class="muted">Pending নেই।</p>';
 $('approvedList').innerHTML=a.length?a.map(x=>row(x,false)).join(''):'<p class="muted">Approved লিংক নেই।</p>';
-$('userList').innerHTML=names.length?names.map(n=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(n)}</h3><span class="tag">⭐ ${state.users[n]||0} পয়েন্ট</span>
-<div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>';
+if(window.DB_CONFIGURED){let us=state.profiles||[];$('userList').innerHTML=us.length?us.map(u=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(u.display_name||u.email)}</h3><span class="handle">${esc(u.email)}</span><br><span class="tag">⭐ ${u.points} পয়েন্ট</span>${u.is_admin?'<span class="tag">👑 Admin</span>':''}
+<div class="actions"><button class="gold" onclick="quickGive('${u.id}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
+else{$('userList').innerHTML=names.length?names.map(n=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👤 ${esc(n)}</h3><span class="tag">⭐ ${state.users[n]||0} পয়েন্ট</span>
+<div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 save()}
 
-window.approveProof=id=>{let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='approved';pr.decidedAt=new Date().toISOString();
+window.approveProof=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_proof',{p_proof_id:id}),'✅ Proof Approve — +1 পয়েন্ট গেছে ⭐');let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='approved';pr.decidedAt=new Date().toISOString();
 state.points=(state.points||0)+1;state.supportsGiven=(state.supportsGiven||0)+1;
 state.users[pr.submitter]=(state.users[pr.submitter]||0)+1;
 state.supported[pr.linkId]='approved';
 let x=state.links.find(v=>v.id===pr.linkId);if(x)x.supports=(x.supports||0)+1;
 render();toast('✅ Proof Approve — '+pr.submitter+' +1 পয়েন্ট পেয়েছে ⭐')};
-window.rejectProof=id=>{let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='rejected';pr.decidedAt=new Date().toISOString();
+window.rejectProof=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_proof',{p_proof_id:id}),'❌ Proof Reject — পয়েন্ট নেই');let pr=state.proofs.find(v=>v.id===id);if(!pr||pr.status!=='pending')return;pr.status='rejected';pr.decidedAt=new Date().toISOString();
 if(state.supported[pr.linkId]==='proof-pending')state.supported[pr.linkId]='rejected';
 render();toast('❌ Proof Reject — কোনো পয়েন্ট দেওয়া হয়নি')};
-window.approveLink=id=>{let x=state.links.find(v=>v.id===id);if(x)x.status='approved';render();toast('Approve হয়েছে ✅')};
-window.removeLink=id=>{state.links=state.links.filter(v=>v.id!==id);render();toast('সরানো হয়েছে')};
-window.quickGive=n=>{state.users[n]=(state.users[n]||0)+100;render();toast('+100 পয়েন্ট: '+n)};
-window.givePoints=()=>{let n=$('giveName').value.trim(),a=+$('givePoints').value;if(!n||a<1)return toast('নাম আর পয়েন্ট দাও');state.users[n]=(state.users[n]||0)+a;render();toast(a+' পয়েন্ট দেওয়া হয়েছে ⭐')};
+window.approveLink=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.from('links').update({status:'approved'}).eq('id',id),'Link Approve হয়েছে ✅');let x=state.links.find(v=>v.id===id);if(x)x.status='approved';render();toast('Approve হয়েছে ✅')};
+window.removeLink=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.from('links').update({status:'rejected'}).eq('id',id),'Link Reject/সরানো হয়েছে');state.links=state.links.filter(v=>v.id!==id);render();toast('সরানো হয়েছে')};
+window.quickGive=n=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('give_points',{p_user_id:n,p_amount:100,p_reason:'admin quick give'}),'+100 পয়েন্ট দেওয়া হয়েছে ⭐');state.users[n]=(state.users[n]||0)+100;render();toast('+100 পয়েন্ট: '+n)};
+window.givePoints=()=>{let n=$('giveName').value.trim(),a=+$('givePoints').value;if(!n||a<1)return toast('নাম/Email আর পয়েন্ট দাও');
+if(window.DB_CONFIGURED){let u=(state.profiles||[]).find(x=>(x.email||'').toLowerCase()===n.toLowerCase()||(x.display_name||'').toLowerCase()===n.toLowerCase());
+if(!u)return toast('এই নাম/Email-এর database user পাওয়া যায়নি');return dbAction(()=>sb.rpc('give_points',{p_user_id:u.id,p_amount:a,p_reason:'admin manual give'}),a+' পয়েন্ট দেওয়া হয়েছে ⭐')}
+state.users[n]=(state.users[n]||0)+a;render();toast(a+' পয়েন্ট দেওয়া হয়েছে ⭐')};
+window.approveCampaign=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_campaign',{p_campaign_id:id}),'Campaign Approve হয়েছে ✅');
+let c=state.campaigns.find(v=>v.id===id);if(c)c.status='approved';render();toast('Campaign Approve হয়েছে ✅')};
+window.rejectCampaign=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_campaign',{p_campaign_id:id}),'Campaign Reject — পয়েন্ট ফেরত গেছে');
+state.campaigns=state.campaigns.filter(v=>v.id!==id);render();toast('Campaign Reject হয়েছে')};
 </script></body></html>

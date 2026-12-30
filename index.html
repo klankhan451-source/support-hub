@@ -1,5 +1,19 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Support Hub — সবাই সবাইকে সাপোর্ট করো। Share your Facebook, YouTube, Instagram, TikTok, LinkedIn, GitHub link, support others, earn points, grow together."><meta name="theme-color" content="#4c1d95">
 <title>Support Hub — সবাই সবাইকে সাপোর্ট করো</title><link rel="icon" href="logo.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   SUPABASE CONFIG — paste the real publishable values here.
+   Supabase Dashboard -> Project Settings -> API:
+   - SUPABASE_URL      = Project URL
+   - SUPABASE_ANON_KEY = anon / publishable key ONLY
+   NEVER paste the service_role / secret key in this file.
+   Until these are replaced, the app runs in local demo mode.
+   ============================================================ */
+window.SUPABASE_URL = 'https://txeaqsbgbbmwkcpkhyzz.supabase.co';
+window.SUPABASE_ANON_KEY = 'sb_publishable_q8GN1taQGWXLHelIX0IEcQ_NS1cyJsz';
+</script>
+
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1020;color:#fff}a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:18px}
 header{position:sticky;top:0;background:#0b1020ee;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #ffffff22}.nav{max-width:1120px;margin:auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;gap:12px;align-items:center}.brand img{width:56px;height:56px;border-radius:16px}.pill{background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);padding:10px 14px;border-radius:999px;font-weight:800}
 .hero{text-align:center;padding:34px 0}.hero img{width:150px;height:150px;border-radius:36px;box-shadow:0 24px 70px #ec489966}h1{font-size:clamp(34px,7vw,62px);margin:16px 0}.grad{background:linear-gradient(90deg,#60a5fa,#c084fc,#f472b6,#fbbf24);-webkit-background-clip:text;color:transparent}.muted{color:#cbd5e1;line-height:1.65}
@@ -56,11 +70,11 @@ footer .waBtn{margin:16px 0 6px}
 <p class="muted"><b>হিসাব সহজ:</b> 100 পয়েন্ট = 100 ফলোয়ার। পয়েন্ট কেনার জন্য bKash-এ টাকা পাঠিয়ে WhatsApp-এ স্ক্রিনশট পাঠাও। আসল মানুষ নিজের ইচ্ছায় সাপোর্ট করবে, তাই সংখ্যার গ্যারান্টি নেই।</p>
 <div id="intlPay" style="display:none">
 <div class="buySteps">
-<div class="card"><h3>🟡 Binance Pay</h3><p class="muted">Outside Bangladesh? Pay in <b>USDT / USD via Binance Pay</b>. Message on WhatsApp first to get the Binance Pay ID, then send the payment screenshot.</p></div>
+<div class="card"><h3>🟡 Binance Pay</h3><p class="muted">Outside Bangladesh? Pay in <b>USDT / USD via Binance Pay</b> to this Binance UID:<br><b style="font-size:24px;color:#fbbf24;word-break:break-all">897213794</b><br>Send the payment to Binance UID <b>897213794</b>, then send the payment screenshot on WhatsApp so we can add your points.</p></div>
 <div class="card"><h3>🔵 PayPal</h3><p class="muted">Or pay via <b>PayPal</b> to this email:<br><a href="mailto:mdovkhan01@gmail.com" style="color:#7dd3fc;font-weight:700;word-break:break-all">mdovkhan01@gmail.com</a><br>After paying, send the payment screenshot on WhatsApp.</p></div>
 <div class="card"><h3>⭐ Points added</h3><p class="muted">After we verify your Binance / PayPal screenshot on WhatsApp, points are added and you can run your campaign.</p></div>
 </div>
-<p><a class="waBtn" href="https://wa.me/8801842793958?text=I%20want%20to%20buy%20points%20via%20Binance%20or%20PayPal" target="_blank" rel="noopener"><span class="waIcon">💬</span><span>WhatsApp: Binance / PayPal payment<small>01842793958 — get Binance ID / send PayPal screenshot</small></span></a></p>
+<p><a class="waBtn" href="https://wa.me/8801842793958?text=I%20want%20to%20buy%20points%20via%20Binance%20or%20PayPal" target="_blank" rel="noopener"><span class="waIcon">💬</span><span>WhatsApp: Binance / PayPal payment<small>01842793958 — send Binance / PayPal payment screenshot</small></span></a></p>
 </div>
 <div id="bkashPay"><div class="bkashNum">bKash: 01842793958</div>
 <div class="buySteps">
@@ -70,6 +84,17 @@ footer .waBtn{margin:16px 0 6px}
 </div>
 <p><a class="waBtn" href="https://wa.me/8801842793958?text=%E0%A6%86%E0%A6%AE%E0%A6%BF%20bKash-%E0%A6%8F%20%E0%A6%9F%E0%A6%BE%E0%A6%95%E0%A6%BE%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A7%9F%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A5%A4%20%E0%A6%AA%E0%A7%9F%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4%20%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%BF%E0%A6%A8%E0%A6%B6%E0%A6%9F%20%E0%A6%A6%E0%A6%BF%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A5%A4" target="_blank" rel="noopener" aria-label="WhatsApp-এ bKash পেমেন্ট স্ক্রিনশট পাঠাও 01842793958"><span class="waIcon">💬</span><span>WhatsApp-এ স্ক্রিনশট পাঠাও<small>bKash পেমেন্টের প্রমাণ পাঠাও: 01842793958</small></span></a></p>
 <p class="muted"><small>⚠️ টাকা পাঠানোর আগে নম্বরটা ভালো করে মিলিয়ে নাও: <b>01842793958</b>। ভুল নম্বরে টাকা গেলে ফেরত পাওয়া যাবে না।</small></p></div>
+</section>
+
+<section class="card" id="authCard" style="margin:12px 0"><h2>🔐 লগইন / Login</h2>
+<p class="muted" id="authStatus">লগইন করলে তোমার পয়েন্ট, লিংক, ক্যাম্পেইন আর স্ক্রিনশট প্রমাণ সবার ডাটাবেসে সেভ থাকবে। Login to save your points, links, campaigns and screenshot proofs in the shared database.</p>
+<div id="authForm">
+<label>তোমার নাম / Your name (নতুন অ্যাকাউন্টের জন্য)</label><input id="authName" placeholder="যেমন: Khorshed Alam" autocomplete="name">
+<label>Email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+<label>Password</label><input id="authPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর / at least 6 characters" autocomplete="current-password">
+<div class="actions"><button class="gold" onclick="signUpDb()">নতুন অ্যাকাউন্ট খোলো / Sign up</button><button class="secondary" onclick="signInDb()">লগইন করো / Login</button></div>
+</div>
+<div id="authUser" style="display:none"><p class="muted" id="authUserText"></p><button class="secondary" onclick="signOutDb()">লগআউট / Logout</button></div>
 </section>
 
 <h2>🌐 কোন অ্যাকাউন্টে সাপোর্ট চাও? / Choose Platform</h2>
@@ -141,8 +166,60 @@ let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:seed,campaigns:[],supported:{},users:{},proofs:[]};
 if(!state.proofs)state.proofs=[];if(!state.supported)state.supported={};if(!state.users)state.users={};
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function save(){if(window.DB_CONFIGURED)return true;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function valid(u){try{let x=new URL(u);return x.protocol.startsWith('http')}catch(e){return false}}
+/* ===== Supabase login + shared database (falls back to local demo) ===== */
+window.DB_CONFIGURED=/^https:\/\/.+\.supabase\.co$/.test(window.SUPABASE_URL||'')&&(window.SUPABASE_ANON_KEY||'').length>30&&!String(window.SUPABASE_ANON_KEY).includes('PASTE_');
+let sb=null,currentUser=null,currentProfile=null;
+function dbReady(){return window.DB_CONFIGURED&&sb}
+function requireLogin(){if(currentUser)return true;toast('আগে লগইন করো 🔐 Login first');document.getElementById('authCard').scrollIntoView({behavior:'smooth'});return false}
+function updateAuthUi(){let st=$('authStatus');if(!st)return;
+if(!window.DB_CONFIGURED){st.innerHTML='⚠️ <b>Database এখনো connect হয়নি।</b> এখন local demo mode চলছে — ডাটা শুধু এই browser-এ থাকে। Supabase URL + anon key বসালে login আর shared database চালু হবে।<br><small>Database not connected yet — local demo mode. Add the Supabase URL and anon key to enable login and the shared database.</small>';$('authForm').style.display='none';$('authUser').style.display='none';return}
+if(currentUser){$('authForm').style.display='none';$('authUser').style.display='block';$('authUserText').innerHTML='✅ লগইন আছে: <b>'+esc(currentProfile?.display_name||currentUser.email)+'</b> ('+esc(currentUser.email)+')<br>⭐ তোমার পয়েন্ট: <b>'+(currentProfile?.points??0)+'</b>'}
+else{$('authForm').style.display='block';$('authUser').style.display='none';st.textContent='লগইন করলে তোমার পয়েন্ট, লিংক, ক্যাম্পেইন আর স্ক্রিনশট প্রমাণ সবার ডাটাবেসে সেভ থাকবে। Login to save your points, links, campaigns and screenshot proofs in the shared database.'}}
+async function loadDb(){if(!dbReady())return;
+try{
+if(currentUser){let {data:prof,error:pe}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
+if(!prof&&!pe){let ins=await sb.from('profiles').insert({id:currentUser.id,email:currentUser.email,display_name:currentUser.user_metadata?.display_name||currentUser.email.split('@')[0]}).select().single();prof=ins.data}
+currentProfile=prof||null;state.points=currentProfile?.points??0}
+else{currentProfile=null;state.points=0}
+let [lr,cr]=await Promise.all([sb.from('links').select('*').eq('status','approved').order('created_at',{ascending:false}),sb.from('campaigns').select('*').eq('status','approved').order('created_at',{ascending:false})]);
+if(lr.error)throw lr.error;if(cr.error)throw cr.error;
+state.links=(lr.data||[]).map(x=>({id:x.id,name:x.name,handle:x.handle,platform:x.platform,url:x.url,want:x.want,desc:x.description,supports:x.supports,status:x.status,country:x.country}));
+state.campaigns=(cr.data||[]).map(c=>({id:c.id,title:c.title,platform:c.platform,url:c.url,want:c.want,target:c.target,points:c.points_spent,handle:c.handle||''}));
+state.supported={};
+if(currentUser){let pr=await sb.from('proofs').select('link_id,status').eq('submitter_id',currentUser.id);
+(pr.data||[]).forEach(x=>{if(x.status==='approved')state.supported[x.link_id]='approved';else if(x.status==='pending'&&state.supported[x.link_id]!=='approved')state.supported[x.link_id]='proof-pending';else if(x.status==='rejected'&&!state.supported[x.link_id])state.supported[x.link_id]='rejected'})}
+}catch(e){console.error(e);toast('Database load হয়নি — আবার চেষ্টা করো')}
+updateAuthUi();render()}
+async function initDb(){updateAuthUi();if(!window.DB_CONFIGURED)return;
+if(!window.supabase){toast('Supabase load হয়নি — internet check করো');return}
+sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let {data}=await sb.auth.getSession();currentUser=data.session?.user||null;
+sb.auth.onAuthStateChange(async(_e,session)=>{let u=session?.user||null;if((u?.id||null)!==(currentUser?.id||null)){currentUser=u;await loadDb()}});
+await loadDb()}
+window.signUpDb=async()=>{if(!dbReady())return toast('Database এখনো connect হয়নি');
+let email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authName').value.trim();
+if(!email||password.length<6)return toast('Email আর কমপক্ষে ৬ অক্ষরের password দাও');
+let {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]},emailRedirectTo:location.href.split('#')[0]}});
+if(error)return toast(error.message);
+if(data.session){currentUser=data.user;await loadDb();toast('অ্যাকাউন্ট খুলেছে ✅ 50 পয়েন্ট পেয়েছো ⭐')}
+else toast('Email-এ confirmation link গেছে — link-এ click করে তারপর login করো 📩')};
+window.signInDb=async()=>{if(!dbReady())return toast('Database এখনো connect হয়নি');
+let {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});
+if(error)return toast(error.message);currentUser=data.user;await loadDb();toast('লগইন হয়েছে ✅')};
+window.signOutDb=async()=>{if(sb)await sb.auth.signOut();currentUser=null;currentProfile=null;await loadDb();toast('লগআউট হয়েছে')};
+async function submitProofDb(x,name,f){if(!requireLogin())return;
+try{let blob=await new Promise((res,rej)=>{let img=new Image(),u=URL.createObjectURL(f);
+img.onload=()=>{let scale=Math.min(1,900/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',.72)};
+img.onerror=rej;img.src=u});
+let path=currentUser.id+'/'+x.id+'-'+Date.now()+'.jpg';
+let up=await sb.storage.from('proofs').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+let ins=await sb.from('proofs').insert({submitter_id:currentUser.id,link_id:x.id,submitter_name:name,image_path:path,status:'pending'});
+if(ins.error){await sb.storage.from('proofs').remove([path]);throw ins.error}
+state.supported[x.id]='proof-pending';render();toast('স্ক্রিনশট জমা হয়েছে ⏳ Admin Approve করলে +1 পয়েন্ট পাবে')}
+catch(e){console.error(e);toast(String(e.message||e).includes('duplicate')||String(e.message||e).includes('unique')?'এই আইডির প্রমাণ আগেই জমা হয়েছে':'স্ক্রিনশট জমা হয়নি — আবার চেষ্টা করো')}}
+
 $('platform').innerHTML=$('cPlatform').innerHTML=PLATFORMS.map(p=>`<option>${p[0]}</option>`).join('');
 const WANT_LABELS={'Follow':'👥 Follow / ফলোয়ার বাড়াও','Subscribe':'▶️ Subscribe / সাবস্ক্রাইব','Like / React':'👍 Like / React / লাইক দাও','Comment':'💬 Comment / কমেন্ট করো','Share':'🔁 Share / শেয়ার করো','View / Watch':'👁️ View / Watch / ভিডিও-পোস্ট দেখো','Connect':'🤝 Connect / কানেক্ট করো','Star':'⭐ Star / স্টার দাও','Visit Website':'🌐 Visit Website / ওয়েবসাইট দেখো','Join':'➕ Join / জয়েন করো'};
 const SUPPORT_BY_PLATFORM={
@@ -172,7 +249,7 @@ if(st==='proof-pending')return `<div class="proofBox"><div class="proofStatus">�
 return `<div class="proofBox"><b>📸 ফ্রি সাপোর্টের স্ক্রিনশট প্রমাণ / Screenshot Proof</b>
 <p class="muted" style="margin:6px 0">প্রথমে উপরের বাটনে আইডি খুলে <b>Follow / Comment / Like</b> করো, তারপর সেই স্ক্রিনশট এখানে দাও। Admin দেখে Approve করলে <b>+1 পয়েন্ট</b> পাবে। Reject হলে পয়েন্ট পাবে না।<br>Support first, upload the screenshot, admin approves = +1 point.</p>
 ${st==='rejected'?'<div class="proofStatus">❌ আগের প্রমাণ Reject হয়েছে — ঠিক স্ক্রিনশট দিয়ে আবার জমা দাও।</div>':''}
-<label>তোমার নাম / আইডি (পয়েন্ট কার নামে যাবে)</label><input id="proofName-${x.id}" placeholder="যেমন: Khorshed Alam / @yourid">
+<label>তোমার নাম / আইডি (পয়েন্ট কার নামে যাবে)</label><input id="proofName-${x.id}" value="${esc(currentProfile?.display_name||'')}" placeholder="যেমন: Khorshed Alam / @yourid">
 <label>স্ক্রিনশট ছবি বেছে নাও / Choose screenshot</label><input id="proofFile-${x.id}" type="file" accept="image/*">
 <button class="gold" style="margin-top:10px;width:100%" onclick="submitProof('${x.id}')">📸 স্ক্রিনশট জমা দাও / Submit Proof (+1 after approval)</button></div>`}
 window.submitProof=id=>{let x=state.links.find(v=>v.id===id);if(!x)return;
@@ -182,6 +259,7 @@ if(!name)return toast('তোমার নাম / আইডি লেখো');
 if(!f)return toast('স্ক্রিনশট ছবি বেছে নাও 📸');
 if(!f.type.startsWith('image/'))return toast('শুধু ছবি / screenshot দাও');
 if(f.size>8*1024*1024)return toast('ছবি অনেক বড় — 8MB-এর নিচে দাও');
+if(window.DB_CONFIGURED){submitProofDb(x,name,f);return}
 let img=new Image(),url=URL.createObjectURL(f);
 img.onload=()=>{try{let scale=Math.min(1,900/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let data=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);
 state.proofs.unshift({id:'p'+Date.now(),linkId:x.id,submitter:name,targetName:x.name,handle:handleOf(x),platform:x.platform,want:x.want,url:x.url,image:data,status:'pending',time:new Date().toISOString()});
@@ -194,12 +272,19 @@ let rows=state.links.filter(x=>x.status==='approved'&&(!filter||x.platform===fil
 rows.sort((a,b)=>((b.country===window.selectedCountry)-(a.country===window.selectedCountry)));$('list').innerHTML=rows.length?rows.map(card).join(''):'<div class="card muted">এখনো লিংক নেই। প্রথম লিংকটা তুমি দাও!</div>';
 $('campaigns').innerHTML=state.campaigns.length?state.campaigns.map(c=>`<article class="card"><a class="profile" href="${esc(c.url)}" target="_blank" rel="noopener">${brandBadge(c.platform)}<b>${esc(c.platform)}</b></a><h3>🔥 ${esc(c.title)}</h3><p class="handle">${esc(handleOf(c))}</p><p class="muted">চায়: ${esc(c.want||'Follow')} • লক্ষ্য ${c.target} • ${c.points} পয়েন্ট</p><a href="${esc(c.url)}" target="_blank" rel="noopener"><button class="followBtn" style="background:${(BRAND[c.platform]||BRAND.Other)[0]}">＋ Follow / সাপোর্ট করো ↗</button></a></article>`).join(''):'<div class="card muted">এখনো ক্যাম্পেইন নেই।</div>';save()}
 window.supportLink=id=>{toast('আইডি খুলে সাপোর্ট করে স্ক্রিনশট প্রমাণ জমা দাও 📸 Admin Approve করলে +1 পয়েন্ট')};
-$('linkForm').onsubmit=e=>{e.preventDefault();if(!valid($('url').value))return toast('সঠিক https:// লিংক দাও');state.links.unshift({id:'l'+Date.now(),name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$('platform').value,url:$('url').value.trim(),want:$('want').value,desc:$('desc').value.trim(),supports:0,status:'pending',country:$('country').value});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
-$('campaignForm').onsubmit=e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
+$('linkForm').onsubmit=async e=>{e.preventDefault();if(!valid($('url').value))return toast('সঠিক https:// লিংক দাও');
+let row={name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$('platform').value,url:$('url').value.trim(),want:$('want').value,desc:$('desc').value.trim(),country:$('country').value};
+if(window.DB_CONFIGURED){if(!requireLogin())return;let {error}=await sb.from('links').insert({owner_id:currentUser.id,name:row.name,handle:row.handle,platform:row.platform,url:row.url,want:row.want,description:row.desc,country:row.country,status:'pending'});
+if(error)return toast('লিংক জমা হয়নি: '+error.message);e.target.reset();toast('লিংক জমা হয়েছে — Admin Approve করলে সবার কাছে দেখাবে ✅');return}
+state.links.unshift({id:'l'+Date.now(),...row,supports:0,status:'pending'});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
+$('campaignForm').onsubmit=async e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}
+if(window.DB_CONFIGURED){if(!requireLogin())return;let {error}=await sb.rpc('create_campaign',{p_title:$('cTitle').value.trim(),p_platform:$('cPlatform').value,p_url:$('cUrl').value.trim(),p_want:$('cWant').value,p_target:cost});
+if(error)return toast('ক্যাম্পেইন হয়নি: '+error.message);e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();await loadDb();toast('ক্যাম্পেইন জমা হয়েছে ⏳ Admin Approve করলে সবার উপরে দেখাবে');return}
+state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
 function syncCampaignPoints(){let n=Math.max(1,+$('cPoints').value||1);$('cPoints').value=n;$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'}
 $('cPoints').oninput=()=>{let n=Math.max(1,+$('cPoints').value||1);$('cTarget').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
 $('cTarget').oninput=()=>{let n=Math.max(1,+$('cTarget').value||1);$('cPoints').value=n;$('cPointsHelp').textContent=n+' পয়েন্ট = '+n+' ফলোয়ার / '+n+' সাপোর্ট'};
-$('search').oninput=render;render();
+$('search').oninput=render;render();initDb();
 </script>
 <script>
 const LANGS=[['bn','🇧🇩','বাংলা'],['en','🇬🇧','English'],['hi','🇮🇳','हिन्दी'],['es','🇪🇸','Español'],['fr','🇫🇷','Français'],['ar','🇸🇦','العربية'],['pt','🇵🇹','Português'],['ur','🇵🇰','اردو'],['id','🇮🇩','Indonesia']];
