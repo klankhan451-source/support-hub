@@ -100,7 +100,7 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <p><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট / WhatsApp Support<small>01842793958 — সমস্যা হলে যোগাযোগ করো</small></span></a></p><section class="ad monetagAd"><span class="adTag">📢 স্পন্সর করা বিজ্ঞাপন</span><p class="muted">বিজ্ঞাপনটি দেখতে ক্লিক করো — এতে Support Hub ফ্রি রাখতে সাহায্য হয়।</p><a class="adBtn" href="https://uplcm.com/4/12606191" target="_blank" rel="noopener sponsored nofollow">বিজ্ঞাপন দেখো ↗</a></section>
 </section></div>
 
-<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="globeBtn" id="globeBtn" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="globeLabel">বাংলা</span> ▾</button><button class="pill" onclick="openWallet()" title="পয়েন্ট কেনা ও টাকা তোলা দেখো / Buy points & withdraw">👛 Wallet ⭐ <span id="points">0</span></button><button class="pill" onclick="openWallet()">🔋 Recharge</button><button class="pill" onclick="openWallet()">💸 Withdraw</button><a class="pill" href="https://wa.me/8801842793958" target="_blank">💬 Support</a></div></header><div id="globePanel"><input id="countrySearch" placeholder="🔎 Search country / language / দেশ খুঁজো" oninput="renderCountries()"><div class="countryGrid" id="countryGrid"></div></div><div id="google_translate_element"></div>
+<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="globeBtn" id="globeBtn" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="globeLabel">বাংলা</span> ▾</button><button class="pill" onclick="openPanel('wallet')">👛 Wallet ⭐ <span id="points">0</span></button><button class="pill" onclick="openPanel('recharge')">🔋 Recharge</button><button class="pill" onclick="openPanel('withdraw')">💸 Withdraw</button><a class="pill" href="https://wa.me/8801842793958" target="_blank">💬 Support</a></div></header><div id="globePanel"><input id="countrySearch" placeholder="🔎 Search country / language / দেশ খুঁজো" oninput="renderCountries()"><div class="countryGrid" id="countryGrid"></div></div><div id="google_translate_element"></div>
 <main class="wrap">
 <section class="hero"><img src="logo.svg" alt="Support Hub — heart, person and support arrows logo">
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
@@ -112,12 +112,12 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <h2 style="margin:8px 0 6px;font-size:clamp(22px,5vw,34px);line-height:1.25">১০০০ পয়েন্ট হলেই টাকা Withdraw!<br>🇧🇩 বিকাশে ২৫০ টাকা • 🌍 Binance / PayPal-এ $2.50</h2>
 <p style="margin:0;font-size:clamp(15px,3.5vw,19px);font-weight:800;line-height:1.5">1000 points = ৳250 bKash (Bangladesh) / $2.50 Binance or PayPal (outside Bangladesh)<br><span style="font-weight:600">সাপোর্ট করে পয়েন্ট জমাও, ১০০০ পয়েন্ট হলে বিকাশ, Binance বা PayPal-এ টাকা তুলে নাও।</span></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px">
-<button class="gold" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" style="flex:1 1 220px;max-width:340px">⭐ পয়েন্ট কিনুন / Buy Points</button>
+<button class="gold" onclick="openPanel('recharge')" style="flex:1 1 220px;max-width:340px">⭐ পয়েন্ট কিনুন / Buy Points</button>
 <button onclick="document.getElementById('cashout').scrollIntoView({behavior:'smooth'})" style="flex:1 1 220px;max-width:340px;background:#fff;color:#9d174d;border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:900;cursor:pointer">💸 টাকা তুলুন / Cash Out — 1000 = ৳250 / $2.50</button>
 </div>
 </div>
 </section>
-<section class="card bkashBox" id="buy-points" style="scroll-margin-top:90px"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
+<section class="card bkashBox" id="buy-points" style="display:none"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
 <p class="muted">ক্যাম্পেইন চালাতে পয়েন্ট কম পড়লে <b>bKash</b>-এ টাকা পাঠিয়ে পয়েন্ট কিনতে পারো।<br>Need more points for your campaign? Pay by <b>bKash</b>.</p>
 <div class="buySteps">
 <div class="card"><h3>⭐ 100 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="0.5">৳50</span></b><br>= <b>100 ফলোয়ার / 100 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
@@ -439,7 +439,7 @@ let row={name:$('name').value.trim(),handle:$('handle').value.trim(),platform:$(
 if(window.DB_CONFIGURED){if(!requireLogin())return;let {error}=await sb.from('links').insert({owner_id:currentUser.id,name:row.name,handle:row.handle,platform:row.platform,url:row.url,want:row.want,description:row.desc,country:row.country,status:'pending'});
 if(error)return toast('লিংক জমা হয়নি: '+error.message);e.target.reset();toast('লিংক জমা হয়েছে — Admin Approve করলে সবার কাছে দেখাবে ✅');return}
 state.links.unshift({id:'l'+Date.now(),...row,supports:0,status:'pending'});e.target.reset();render();toast('লিংক জমা হয়েছে — অনুমোদনের পর দেখাবে ✅')};
-$('campaignForm').onsubmit=async e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){document.getElementById('buy-points').scrollIntoView({behavior:'smooth'});return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}
+$('campaignForm').onsubmit=async e=>{e.preventDefault();let cost=Math.max(1,+$('cTarget').value||+$('cPoints').value||1);$('cPoints').value=cost;if(!valid($('cUrl').value))return toast('সঠিক লিংক দাও');if(state.points<cost){openPanel('recharge');return toast('পয়েন্ট কম। সাপোর্ট করে পয়েন্ট পাও, অথবা bKash-এ পয়েন্ট কেনো।');}
 if(window.DB_CONFIGURED){if(!requireLogin())return;let {error}=await sb.rpc('create_campaign',{p_title:$('cTitle').value.trim(),p_platform:$('cPlatform').value,p_url:$('cUrl').value.trim(),p_want:$('cWant').value,p_target:cost});
 if(error)return toast('ক্যাম্পেইন হয়নি: '+error.message);e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();await loadDb();toast('ক্যাম্পেইন জমা হয়েছে ⏳ Admin Approve করলে সবার উপরে দেখাবে');return}
 state.points-=cost;state.campaigns.unshift({id:'c'+Date.now(),title:$('cTitle').value.trim(),platform:$('cPlatform').value,url:$('cUrl').value.trim(),target:+$('cTarget').value,points:cost,want:$('cWant').value});e.target.reset();$('cPoints').value=100;$('cTarget').value=100;syncCampaignPoints();render();toast('ক্যাম্পেইন শুরু হয়েছে 🔥')};
@@ -546,4 +546,26 @@ var t=10;timer.textContent=t;btn.disabled=true;btn.style.opacity='.4';btn.style.
 clearInterval(supportAdIv);supportAdIv=setInterval(function(){t--;if(t>0){timer.textContent=t;btn.textContent='অপেক্ষা করো… '+t}
 else{clearInterval(supportAdIv);timer.textContent='✓';btn.disabled=false;btn.style.opacity='1';btn.style.cursor='pointer';btn.textContent='আইডি খুলো ↗'}},1000);
 btn.onclick=function(){if(btn.disabled)return;window.open(supportAdUrl,'_blank','noopener');closeSupportAd();toast('আইডি খুলে সাপোর্ট করে স্ক্রিনশট প্রমাণ জমা দাও 📸 Admin Approve করলে +1 পয়েন্ট')}};
-</script><div id="walletModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;padding:16px;overflow:auto"><div style="max-width:520px;margin:40px auto;background:#1e1b4b;color:#fff;border-radius:20px;padding:20px"><button onclick="document.getElementById('walletModal').style.display='none'" style="float:right">✕</button><h2>👛 Wallet</h2><p>⭐ Points: <b id="walletPoints">0</b></p><p>🆔 তোমার ID: <b id="walletId">Login email</b></p><button onclick="document.getElementById('walletModal').style.display='none';document.getElementById('walletModal').style.display='none';document.getElementById('cashout').scrollIntoView()">💸 Withdraw — আবেদন করো</button> <button onclick="document.getElementById('walletModal').style.display='none';alert('Recharge: ১০০ পয়েন্ট ৫০ টাকা, ৫০০ পয়েন্ট ২৫০ টাকা, ১০০০ পয়েন্ট ৫০০ টাকা')">🔋 Recharge — পয়েন্ট কেনো</button><p class="muted">🇧🇩 ১০০০ পয়েন্ট = বিকাশে ২৫০ টাকা। 🌍 1000 points = $2.50 Binance/PayPal. আবেদন Admin Panel-এ যাবে, Approve হলে পয়েন্ট কাটবে। Recharge: টাকা পাঠিয়ে স্ক্রিনশট দাও, Admin Approve করলে পয়েন্ট Wallet-এ যাবে। ফলো/সাবস্ক্রাইব স্ক্রিনশট Approve হলে পয়েন্ট Wallet-এ জমবে।</p></div></div><script>window.openWallet=function(){document.getElementById('walletModal').style.display='block';document.getElementById('walletPoints').textContent=document.getElementById('points').textContent;document.getElementById('walletId').textContent=(window.currentUser&&currentUser.email)||'Login email'}</script></body></html>
+</script><div id="panelModal" style="display:none;position:fixed;inset:0;background:rgba(5,5,20,.92);z-index:9999;overflow:auto;padding:12px">
+<div style="max-width:560px;margin:18px auto;background:#171233;color:#fff;border:1px solid #7c3aed;border-radius:20px;padding:18px">
+<button onclick="closePanel()" aria-label="Close" style="float:right;background:#fff;color:#111;border:0;border-radius:10px;padding:6px 12px;font-weight:900">✕</button>
+<div id="view-wallet"><h2>👛 Wallet</h2><p style="font-size:22px">⭐ Points: <b id="walletPoints">0</b></p><p>🆔 তোমার ID: <b id="walletId" style="word-break:break-all">—</b></p><p class="muted">ফলো/সাবস্ক্রাইব স্ক্রিনশট Approve হলে পয়েন্ট এখানে জমবে। Recharge করলে পয়েন্ট এখানে যোগ হবে।</p><button class="gold" style="width:100%;margin:8px 0" onclick="openPanel('withdraw')">💸 Withdraw — টাকা তুলুন</button><button class="gold" style="width:100%" onclick="openPanel('recharge')">🔋 Recharge — পয়েন্ট কেনো</button></div>
+<div id="view-withdraw" style="display:none"><button class="secondary" onclick="openPanel('wallet')">← Wallet</button><div id="withdrawSlot"></div></div>
+<div id="view-recharge" style="display:none"><button class="secondary" onclick="openPanel('wallet')">← Wallet</button><div id="rechargeSlot"></div></div>
+</div></div>
+<script>
+window.closePanel=function(){document.getElementById('panelModal').style.display='none'};
+window.openPanel=function(v){
+ var buy=document.getElementById('buy-points'),cash=document.getElementById('cashout');
+ if(buy){document.getElementById('rechargeSlot').appendChild(buy);buy.style.display='block'}
+ if(cash){document.getElementById('withdrawSlot').appendChild(cash);cash.style.display='block'}
+ ['wallet','withdraw','recharge'].forEach(function(x){document.getElementById('view-'+x).style.display=(x===v?'block':'none')});
+ document.getElementById('walletPoints').textContent=document.getElementById('points').textContent;
+ var id='';try{id=(currentUser&&currentUser.email)||''}catch(e){}
+ if(!id){var pe=document.getElementById('payEmail');id=pe&&pe.value?pe.value:'Login email'}
+ document.getElementById('walletId').textContent=id;
+ document.getElementById('panelModal').style.display='block';
+ document.getElementById('panelModal').scrollTop=0;
+ if(v==='withdraw'&&typeof renderCashout==='function')renderCashout();
+};
+</script></body></html>
