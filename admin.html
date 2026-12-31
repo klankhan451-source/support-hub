@@ -49,6 +49,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stProofs">0</b>📸 Proof Pending</div>
 <div class="card stat"><b id="stPayments">0</b>🧾 Payment Pending</div>
 <div class="card stat"><b id="stCashouts">0</b>💸 Cash Out Pending</div>
+<div class="card stat"><b id="stCollected">0</b>⭐ Admin Panel-এ জমা পয়েন্ট (Campaign থেকে কাটা)</div>
 </section>
 
 <section class="card"><h2>💸 Pending Cash Out — 1000 পয়েন্ট = ৳250 / $2.50 (বেশি পয়েন্টে অনুপাতে বেশি)</h2>
@@ -162,6 +163,7 @@ function render(){
 let p=state.links.filter(x=>x.status==='pending'),a=state.links.filter(x=>x.status==='approved');
 let names=[...new Set([...state.links.map(x=>x.name),...Object.keys(state.users)])];
 $('stPending').textContent=p.length;$('stApproved').textContent=a.length;
+$('stCollected').textContent=state.campaigns.filter(c=>c.status!=='rejected').reduce((a,c)=>a+(Number(c.points)||0),0);
 $('stCampaigns').textContent=state.campaigns.filter(c=>!c.status||c.status==='pending').length;$('stUsers').textContent=window.DB_CONFIGURED?(state.profiles||[]).length:names.length;
 let pc=state.campaigns.filter(c=>!c.status||c.status==='pending');$('campaignList').innerHTML=pc.length?pc.map(c=>campaignRow(c)).join(''):'<p class="muted">Pending ক্যাম্পেইন নেই।</p>';
 let pp=state.proofs.filter(x=>x.status==='pending'),ph=state.proofs.filter(x=>x.status!=='pending');
