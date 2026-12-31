@@ -49,6 +49,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stProofs">0</b>📸 Proof Pending</div>
 <div class="card stat"><b id="stPayments">0</b>🧾 Payment Pending</div>
 <div class="card stat"><b id="stCashouts">0</b>💸 Cash Out Pending</div>
+<div class="card stat"><b id="stReferrals">0</b>👥 Referral Pending (+500)</div>
 <div class="card stat"><b id="stCollected">0</b>⭐ Admin Panel-এ জমা পয়েন্ট (Campaign থেকে কাটা)</div>
 </section>
 
@@ -66,6 +67,11 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <p class="muted">Follow / Comment-এর স্ক্রিনশট দেখো। ঠিক থাকলে <b>Approve (+1 পয়েন্ট)</b>, ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
 <div class="list" id="proofList"></div>
 <h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Proof History</h3><div class="list" id="proofHistory"></div></section>
+
+<section class="card"><h2>👥 Referral — বন্ধু জয়েন করালে +500 পয়েন্ট</h2>
+<p class="muted">কে কাকে জয়েন করিয়েছে, জয়েন করা মানুষের আইডির নাম/Email আর স্ক্রিনশট দেখো। ঠিক থাকলে <b>Approve (+500 পয়েন্ট)</b> — যে জয়েন করিয়েছে সে পয়েন্ট পাবে। ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
+<div class="list" id="referralList"></div>
+<h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Referral History</h3><div class="list" id="referralHistory"></div></section>
 
 <section class="card"><h2>📣 Pending ক্যাম্পেইন — Approve / Reject</h2>
 <p class="muted">Approve করলে ক্যাম্পেইন সবার উপরে দেখাবে। Reject করলে খরচ করা পয়েন্ট user-কে ফেরত যাবে।</p>
@@ -87,7 +93,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 const KEY='supportHubV2',PIN='1234';
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{},proofs:[]};
-if(!state.proofs)state.proofs=[];if(!state.payments)state.payments=[];if(!state.cashouts)state.cashouts=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
+if(!state.proofs)state.proofs=[];if(!state.payments)state.payments=[];if(!state.cashouts)state.cashouts=[];if(!state.referrals)state.referrals=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){if(window.DB_CONFIGURED)return true;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
 function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -120,6 +126,10 @@ return{id:x.id,userId:x.user_id,name:x.name,email:x.email,tier:x.tier,points:x.p
 let cashr=await sb.from('cashout_requests').select('*').order('created_at',{ascending:false});
 if(cashr.error){console.error(cashr.error);state.cashouts=[]}
 else state.cashouts=(cashr.data||[]).map(x=>({id:x.id,userId:x.user_id,name:x.name,email:x.email,bkash:x.bkash_number,points:x.points,amount:x.amount_bdt,status:x.status,time:x.created_at}));
+let refr=await sb.from('referrals').select('*').order('created_at',{ascending:false});
+if(refr.error){console.error(refr.error);state.referrals=[]}
+else state.referrals=await Promise.all((refr.data||[]).map(async x=>{let signed=await sb.storage.from('referrals').createSignedUrl(x.image_path,3600);
+return{id:x.id,referrerId:x.referrer_id,referrerName:x.referrer_name,invitedName:x.invited_name,invitedId:x.invited_identifier,points:x.points||500,image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
 state.profiles=ur.data||[];state.users={};state.userIds={};
 state.profiles.forEach(u=>{let n=u.display_name||u.email;state.users[n]=u.points;state.userIds[n]=u.id});
 $('loginCard').style.display='none';$('panel').style.display='block';render()}
@@ -153,6 +163,12 @@ function cashoutRow(c,pending){let prof=(state.profiles||[]).find(u=>u.id===c.us
 <span class="tag">⭐ ${cpts} পয়েন্ট</span><span class="tag">💵 ${camt}</span><span class="tag">${foreign?'Account':'bKash'}: ${esc(c.bkash||'')}</span>${prof?`<span class="tag">User-এর পয়েন্ট এখন: ${prof.points}</span>`:''}<span class="tag">${pending?'⏳ Pending':c.status==='approved'?'✅ Approved ('+cpts+' পয়েন্ট কেটেছে)':'❌ Rejected (পয়েন্ট কাটেনি)'}</span><span class="tag">${esc((c.time||'').slice(0,16).replace('T',' '))}</span>
 ${pending?`<div class="actions"><button class="gold" onclick="approveCashout('${c.id}')">✅ ${camt} পাঠিয়েছি — Approve (${cpts} পয়েন্ট কাটো)</button><button class="secondary" onclick="rejectCashout('${c.id}')">❌ Reject — পয়েন্ট কাটবে না</button></div>`:''}</article>`}
 
+
+function referralRow(r,pending){let prof=(state.profiles||[]).find(u=>u.id===r.referrerId);return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">👥 ${esc(r.referrerName)} <span class="muted">জয়েন করিয়েছে →</span> ${esc(r.invitedName)}</h3>
+<span class="tag">🆔 ${esc(r.invitedId||'')}</span><span class="tag">⭐ +${r.points||500} পয়েন্ট</span>${prof?`<span class="tag">Referrer: ${esc(prof.email)} • এখন ${prof.points} পয়েন্ট</span>`:''}<span class="tag">${pending?'⏳ Pending':r.status==='approved'?'✅ Approved (+500 গেছে)':'❌ Rejected (পয়েন্ট নেই)'}</span><span class="tag">${esc((r.time||'').slice(0,16).replace('T',' '))}</span>
+<a href="${r.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${r.image}" alt="Referral joining screenshot"></a>
+${pending?`<div class="actions"><button class="gold" onclick="approveReferral('${r.id}')">✅ Approve — +500 পয়েন্ট দাও</button><button class="secondary" onclick="rejectReferral('${r.id}')">❌ Reject — পয়েন্ট নয়</button></div>`:''}</article>`}
+
 function campaignRow(c){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📣 ${esc(c.title)}</h3>
 <span class="tag">${esc(c.platform)}</span><span class="tag">চায়: ${esc(c.want||'Follow')}</span><span class="tag">লক্ষ্য ${c.target}</span><span class="tag">⭐ ${c.points} পয়েন্ট</span>
 <p class="muted"><span class="handle">${esc(c.url)}</span></p>
@@ -178,6 +194,10 @@ $('paymentList').innerHTML=payp.length?payp.map(x=>paymentRow(x,true)).join(''):
 $('paymentHistory').innerHTML=payh.length?payh.slice(0,20).map(x=>paymentRow(x,false)).join(''):'<p class="muted">এখনো কোনো পেমেন্টের সিদ্ধান্ত হয়নি।</p>';
 $('proofList').innerHTML=pp.length?pp.map(x=>proofRow(x,true)).join(''):'<p class="muted">Pending স্ক্রিনশট প্রমাণ নেই।</p>';
 $('proofHistory').innerHTML=ph.length?ph.slice(0,20).map(x=>proofRow(x,false)).join(''):'<p class="muted">এখনো কোনো সিদ্ধান্ত হয়নি।</p>';
+let refp=(state.referrals||[]).filter(x=>x.status==='pending'),refh=(state.referrals||[]).filter(x=>x.status!=='pending');
+$('stReferrals').textContent=refp.length;
+$('referralList').innerHTML=refp.length?refp.map(x=>referralRow(x,true)).join(''):'<p class="muted">Pending Referral নেই।</p>';
+$('referralHistory').innerHTML=refh.length?refh.slice(0,20).map(x=>referralRow(x,false)).join(''):'<p class="muted">এখনো কোনো Referral-এর সিদ্ধান্ত হয়নি।</p>';
 $('pendingList').innerHTML=p.length?p.map(x=>row(x,true)).join(''):'<p class="muted">Pending নেই।</p>';
 $('approvedList').innerHTML=a.length?a.map(x=>row(x,false)).join(''):'<p class="muted">Approved লিংক নেই।</p>';
 if(window.DB_CONFIGURED){let us=state.profiles||[];$('userList').innerHTML=us.length?us.map(u=>`<article class="card" style="margin:0"><h3 style="margin:0 0 6px">${u.photo_url?`<img src="${esc(u.photo_url)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:8px">`:'👤'} ${esc(u.display_name||u.email)}</h3><span class="handle">${esc(u.email)}</span><br><span class="tag">⭐ ${u.points} পয়েন্ট</span>${u.age?`<span class="tag">🎂 বয়স / Age: ${esc(u.age)}</span>`:''}${u.country?`<span class="tag">🌍 ${esc(u.country)}</span>`:''}${u.created_at?`<span class="tag">📅 ${esc(String(u.created_at).slice(0,10))}</span>`:''}${u.is_admin?'<span class="tag">👑 Admin</span>':''}
@@ -186,6 +206,14 @@ else{$('userList').innerHTML=names.length?names.map(n=>`<article class="card" st
 <div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 save()}
 
+
+window.approveReferral=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_referral',{p_referral_id:id}),'✅ Referral Approve — +500 পয়েন্ট গেছে ⭐');
+let r=(state.referrals||[]).find(v=>v.id===id);if(!r||r.status!=='pending')return;r.status='approved';r.decidedAt=new Date().toISOString();
+state.users[r.referrerName]=(state.users[r.referrerName]||0)+500;state.points=(state.points||0)+500;
+render();toast('✅ Referral Approve — '+r.referrerName+' +500 পয়েন্ট পেয়েছে ⭐')};
+window.rejectReferral=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_referral',{p_referral_id:id}),'❌ Referral Reject — পয়েন্ট নেই');
+let r=(state.referrals||[]).find(v=>v.id===id);if(!r||r.status!=='pending')return;r.status='rejected';r.decidedAt=new Date().toISOString();
+render();toast('❌ Referral Reject — কোনো পয়েন্ট দেওয়া হয়নি')};
 window.approveCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_cashout',{p_cashout_id:id}),'✅ Cash Out Approve — আবেদনের পয়েন্ট কেটেছে');
 let c=(state.cashouts||[]).find(v=>v.id===id);if(!c||c.status!=='pending')return;
 let cpts=c.points||1000;
