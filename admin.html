@@ -33,7 +33,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <section class="card" id="loginCard"><h2>🔐 Admin Login</h2>
 <p class="muted" id="adminStatus">Supabase database connect থাকলে admin email + password দিয়ে login করো। শুধু <b>is_admin</b> user-ই প্যানেল খুলতে পারবে।</p>
 <label>Admin Email</label><input id="adminEmail" type="email" placeholder="admin@example.com" autocomplete="email">
-<label>Password</label><p><a href="#" onclick="forgotAdmin(event)">পাসওয়ার্ড ভুলে গেছো? নতুন পাসওয়ার্ডের মেইল পাঠাও</a></p><input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password">
+<label>Password</label><p><a href="#" onclick="forgotAdmin(event)">পাসওয়ার্ড ভুলে গেছো? নতুন পাসওয়ার্ডের মেইল পাঠাও</a></p><input id="adminPassword" type="text" placeholder="Password" autocomplete="current-password">
 <button class="primary" onclick="loginDb()">Database Admin Login</button>
 <hr style="border-color:#ffffff22;margin:22px 0">
 <p class="muted">Database connect না থাকলে local demo PIN:</p>
