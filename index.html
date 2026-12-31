@@ -81,7 +81,27 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 .ad.monetagAd p{margin:12px 0 14px}
 .adBtn{display:inline-block;background:linear-gradient(90deg,#2563eb,#9333ea,#ec4899);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:14px 30px;border-radius:999px;box-shadow:0 12px 30px #ec489966;transition:transform .15s,filter .15s}
 .adBtn:hover{filter:brightness(1.12);transform:translateY(-2px)}
-@media(max-width:640px){.nav{flex-wrap:wrap;gap:6px}.pill{font-size:12px;padding:7px 9px}.brand b{font-size:18px!important}}</style></head><body class="gated"><div id="loginGate"><section class="card gateCard">
+@media(max-width:640px){.nav{flex-wrap:wrap;gap:6px}.pill{font-size:12px;padding:7px 9px}.brand b{font-size:18px!important}}
+/* ===== Wallet/Withdraw/Recharge mobile polish ===== */
+#panelModal{padding:10px}
+#panelModal>div{width:100%;box-shadow:0 24px 70px #000c}
+#panelModal .card{margin:10px 0!important}
+#cashoutForm{display:block!important;text-align:left;margin-top:12px;border:1px dashed #f59e0b88;background:#f59e0b14;border-radius:16px;padding:14px}
+#cashoutForm label{margin:12px 0 6px}
+#cashSubmitBtn{padding:15px;font-size:17px;border-radius:14px}
+#cashSubmitBtn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
+.cashProgress{height:12px;background:#ffffff22;border-radius:999px;overflow:hidden;margin:8px 0}
+.cashProgress i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);border-radius:999px;transition:width .4s}
+@media(max-width:640px){
+ .wrap{padding:12px}.nav{padding:10px 12px;justify-content:center}
+ .brand{width:100%;justify-content:center}.brand img{width:44px;height:44px;border-radius:12px}
+ .pill,.globeBtn{font-size:13px;padding:8px 11px}
+ input,select,textarea{font-size:16px;padding:13px}
+ .card{padding:15px;border-radius:18px}.hero{padding:12px 0}
+ #panelModal{padding:6px}#panelModal>div{margin:6px auto;padding:14px;border-radius:18px}
+ .bkashNum{font-size:24px;word-break:break-all}
+}
+</style></head><body class="gated"><div id="loginGate"><section class="card gateCard">
 <button class="globeBtn gateGlobe" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="gateGlobeLabel">বাংলা</span> ▾</button><br>
 <img class="gateLogo" src="logo.svg" alt="Support Hub logo">
 <h1 style="font-size:32px;margin:12px 0 4px">Support Hub</h1>
@@ -106,7 +126,7 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
 <p class="muted">তোমার Facebook, YouTube, Instagram, TikTok, LinkedIn, GitHub, X, Telegram বা Website লিংক দাও। অন্যরা তোমাকে Follow (ফলোয়ার), Subscribe, Like, Comment, Share বা View/Watch সাপোর্ট দেবে। তুমিও অন্যদের সাপোর্ট করে পয়েন্ট পাবে।</p>
 <p><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট / WhatsApp Support<small>সমস্যা হলে মেসেজ করো: 01842793958</small></span></a></p></section>
-<section id="points-hub" style="display:none" style="margin:14px 0;scroll-margin-top:90px">
+<section id="points-hub" style="display:none;margin:14px 0;scroll-margin-top:90px">
 <div style="background:linear-gradient(135deg,#7c3aed,#ec4899 55%,#f59e0b);border-radius:22px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px #00000066">
 <div style="font-size:34px;line-height:1">💸⭐</div>
 <h2 style="margin:8px 0 6px;font-size:clamp(22px,5vw,34px);line-height:1.25">১০০০ পয়েন্ট হলেই টাকা Withdraw!<br>🇧🇩 বিকাশে ২৫০ টাকা • 🌍 Binance / PayPal-এ $2.50</h2>
@@ -152,16 +172,16 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <div id="payStatus" style="margin-top:10px"></div></div>
 </section>
 
-<section class="card" id="cashout" style="display:none" style="margin:12px 0;scroll-margin-top:90px"><h2>👛 Wallet — Withdraw / টাকা তুলুন</h2><p class="muted">তোমার নিজের ID (login email) থেকে Withdraw আবেদন যাবে Admin-এর Withdraw Panel-এ। 🇧🇩 বাংলাদেশি হলে বাংলায় ১০০০ পয়েন্ট = বিকাশে ২৫০ টাকা, বিকাশ নম্বর দিয়ে আবেদন করো। 🌍 বিদেশি হলে 1000 points = $2.50 Binance UID / PayPal email দিয়ে আবেদন করো। Admin approve করলে টাকা পাঠানো হবে।</p>
+<section class="card" id="cashout" style="display:none;margin:12px 0;scroll-margin-top:90px"><h2>👛 Wallet — Withdraw / টাকা তুলুন</h2><p class="muted">তোমার নিজের ID (login email) থেকে Withdraw আবেদন যাবে Admin-এর Withdraw Panel-এ। 🇧🇩 বাংলাদেশি হলে বাংলায় ১০০০ পয়েন্ট = বিকাশে ২৫০ টাকা, বিকাশ নম্বর দিয়ে আবেদন করো। 🌍 বিদেশি হলে 1000 points = $2.50 Binance UID / PayPal email দিয়ে আবেদন করো। Admin approve করলে টাকা পাঠানো হবে।</p>
 <p class="muted"><b style="font-size:20px;color:#fbbf24">১০০০ পয়েন্ট = বিকাশে ২৫০ টাকা Withdraw</b><br><b>🇧🇩 Bangladesh: 1000 points = ৳250 by bKash</b><br><b style="font-size:18px;color:#fbbf24">🌍 Outside Bangladesh: 1000 points = $2.50 by Binance or PayPal</b><br>বিদেশি ব্যবহারকারীরা Binance UID বা PayPal email দিয়ে $2.50 তুলতে পারবে।<br>তোমার পয়েন্ট 1000 বা বেশি হলে এখানে আবেদন করো। Admin চেক করে Approve করলে 1000 পয়েন্ট কেটে তোমার বেছে নেওয়া bKash / Binance / PayPal অ্যাকাউন্টে টাকা পাঠানো হবে।<br>Apply when you have at least 1000 points.</p>
-<p class="muted">⭐ তোমার পয়েন্ট: <b id="cashoutPoints">0</b> / 1000</p>
+<p class="muted">⭐ তোমার পয়েন্ট: <b id="cashoutPoints">0</b> / 1000</p><div class="cashProgress"><i id="cashoutBar" style="width:0%"></i></div>
 <div id="cashoutNeed" class="proofStatus"></div>
-<div id="cashoutForm" style="display:none;text-align:left">
+<div id="cashoutForm" style="display:block;text-align:left"><b>💸 Withdraw আবেদন প্যানেল / Withdraw Request</b><p class="muted" style="margin:6px 0">নিচে নাম, Gmail, টাকা তোলার মাধ্যম আর তোমার bKash নম্বর / Binance UID / PayPal email দিয়ে আবেদন করো। আবেদন Admin Panel-এ যাবে। Admin Approve করলে 1000 পয়েন্ট কেটে টাকা পাঠানো হবে।</p>
 <label>তোমার নাম *</label><input id="cashName" required placeholder="যেমন: Khorshed Alam" autocomplete="name">
 <label>তোমার অ্যাকাউন্টের Email *</label><input id="cashEmail" required type="email" placeholder="you@example.com" autocomplete="email">
 <label>টাকা তোলার মাধ্যম / Withdraw method *</label><select id="cashMethod" onchange="cashMethodChange()"><option value="bKash">🇧🇩 bKash — ৳250 (Bangladesh)</option><option value="Binance">🌍 Binance — $2.50 (Outside Bangladesh)</option><option value="PayPal">🌍 PayPal — $2.50 (Outside Bangladesh)</option></select>
 <label id="cashAccountLabel">তোমার bKash নম্বর *</label><input id="cashBkash" required inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="tel">
-<button class="gold" id="cashSubmitBtn" style="margin-top:10px;width:100%" onclick="submitCashout()">💸 1000 পয়েন্ট দিয়ে টাকা নাও / Cash Out</button></div>
+<button class="gold" id="cashSubmitBtn" style="margin-top:10px;width:100%" onclick="submitCashout()">💸 Withdraw আবেদন পাঠাও / Send Withdraw Request</button><p id="cashSubmitHelp" class="muted" style="margin:8px 0 0;text-align:center;font-weight:800"></p></div>
 <div id="cashoutStatus" style="margin-top:10px"></div></section>
 
 <section class="card" id="authCard" style="margin:12px 0"><h2>🔐 লগইন / Login</h2>
@@ -280,12 +300,16 @@ let rows=state.payments||[];
 el.innerHTML=rows.length?'<b>তোমার পেমেন্টের অবস্থা:</b><br>'+rows.slice(0,5).map(p=>{let st=p.status==='approved'?'✅ Approved — পয়েন্ট যোগ হয়েছে':p.status==='rejected'?'❌ Rejected — পয়েন্ট দেওয়া হয়নি':'⏳ Pending — Admin চেক করছে';
 return '<span class="tag">'+esc(p.points)+' পয়েন্ট</span><span class="tag">'+esc(p.method||'')+'</span> '+st}).join('<br>'):''}
 function renderCashout(){let pts=state.points||0;let el=$('cashoutPoints');if(el)el.textContent=pts;
-let need=$('cashoutNeed'),form=$('cashoutForm'),st=$('cashoutStatus');if(!need||!form)return;
+let bar=$('cashoutBar');if(bar)bar.style.width=Math.min(100,Math.round(pts/10))+'%';
+let need=$('cashoutNeed'),form=$('cashoutForm'),st=$('cashoutStatus'),btn=$('cashSubmitBtn'),help=$('cashSubmitHelp');if(!need||!form)return;
+form.style.display='block';
+if(currentUser){if($('cashName')&&!$('cashName').value)$('cashName').value=currentProfile?.display_name||'';if($('cashEmail'))$('cashEmail').value=currentUser.email||''}
+else if($('payEmail')&&$('payEmail').value&&$('cashEmail')&&!$('cashEmail').value)$('cashEmail').value=$('payEmail').value;
+if($('payName')&&$('payName').value&&$('cashName')&&!$('cashName').value)$('cashName').value=$('payName').value;
 let pending=(state.cashouts||[]).find(c=>c.status==='pending');
-if(pending){form.style.display='none';need.innerHTML='⏳ তোমার Cash Out আবেদন Pending আছে — Admin চেক করছে।'}
-else if(pts>=1000){form.style.display='block';need.innerHTML='✅ তোমার 1000 পয়েন্ট হয়েছে — এখন bKash-এ ৳250 অথবা Binance/PayPal-এ $2.50 নিতে পারো।';
-if(currentUser){if($('cashName')&&!$('cashName').value)$('cashName').value=currentProfile?.display_name||'';if($('cashEmail'))$('cashEmail').value=currentUser.email||''}}
-else{form.style.display='none';need.innerHTML='আরো <b>'+(1000-pts)+' পয়েন্ট</b> লাগবে। 1000 পয়েন্ট হলে bKash-এ ৳250 অথবা Binance/PayPal-এ $2.50 নিতে পারবে।'}
+if(pending){need.innerHTML='⏳ তোমার Withdraw আবেদন Pending আছে — Admin চেক করছে।';if(btn){btn.disabled=true;btn.textContent='⏳ আবেদন Pending আছে / Request Pending'}if(help)help.textContent='Admin Approve করলে 1000 পয়েন্ট কেটে টাকা পাঠানো হবে।'}
+else if(pts>=1000){need.innerHTML='✅ তোমার 1000 পয়েন্ট হয়েছে — এখন bKash-এ ৳250 অথবা Binance/PayPal-এ $2.50 নিতে পারো। নিচের ফর্ম পূরণ করে আবেদন পাঠাও।';if(btn){btn.disabled=false;btn.textContent='💸 Withdraw আবেদন পাঠাও / Send Withdraw Request'}if(help)help.textContent='আবেদন Admin Panel-এ যাবে।'}
+else{need.innerHTML='আরো <b>'+(1000-pts)+' পয়েন্ট</b> লাগবে। 1000 পয়েন্ট হলে bKash-এ ৳250 অথবা Binance/PayPal-এ $2.50 নিতে পারবে। ফর্মটা এখনই দেখে রাখো — 1000 পয়েন্ট হলেই আবেদন পাঠাতে পারবে।';if(btn){btn.disabled=true;btn.textContent='🔒 1000 পয়েন্ট হলে আবেদন পাঠাতে পারবে'}if(help)help.textContent='এখন তোমার '+pts+' পয়েন্ট — আরো '+(1000-pts)+' পয়েন্ট লাগবে।'}
 if(st){let rows=state.cashouts||[];st.innerHTML=rows.length?'<b>তোমার Cash Out-এর অবস্থা:</b><br>'+rows.slice(0,5).map(c=>{let s=c.status==='approved'?'✅ Approved — টাকা পাঠানো হয়েছে':c.status==='rejected'?'❌ Rejected — পয়েন্ট কাটা হয়নি':'⏳ Pending — Admin চেক করছে';return '<span class="tag">1000 পয়েন্ট = ৳250 / $2.50</span><span class="tag">'+esc(c.bkash_number||'')+'</span> '+s}).join('<br>'):''}}
 window.cashMethodChange=()=>{let m=$('cashMethod')?$('cashMethod').value:'bKash';let l=$('cashAccountLabel'),i=$('cashBkash');if(!l||!i)return;if(m==='Binance'){l.textContent='তোমার Binance UID * / Your Binance UID *';i.placeholder='Binance UID';i.inputMode='numeric'}else if(m==='PayPal'){l.textContent='তোমার PayPal Email * / Your PayPal email *';i.placeholder='you@example.com';i.inputMode='email'}else{l.textContent='তোমার bKash নম্বর *';i.placeholder='01XXXXXXXXX';i.inputMode='numeric'}};
 window.submitCashout=async()=>{let name=($('cashName').value||'').trim();let email=($('cashEmail').value||'').trim();let method=$('cashMethod')?$('cashMethod').value:'bKash';let account=($('cashBkash').value||'').trim();let bkash=method==='bKash'?account.replace(/[\s-]/g,''):method+': '+account;
@@ -299,7 +323,7 @@ if((state.cashouts||[]).some(c=>c.status==='pending'))return toast('তোমা
 if(window.DB_CONFIGURED){if(!requireLogin())return;let btn=$('cashSubmitBtn');btn.disabled=true;
 try{let ins=await sb.from('cashout_requests').insert({user_id:currentUser.id,name:name,email:email,bkash_number:bkash,points:1000,amount_bdt:250,status:'pending'});
 if(ins.error)throw ins.error;await loadDb();toast('Cash Out আবেদন জমা হয়েছে ⏳ Admin Approve করলে '+method+'-এ '+(method==='bKash'?'৳250':'$2.50')+' যাবে')}
-catch(e){console.error(e);toast('Cash Out আবেদন জমা হয়নি — আবার চেষ্টা করো')}finally{btn.disabled=false}return}
+catch(e){console.error(e);toast('Cash Out আবেদন জমা হয়নি — আবার চেষ্টা করো')}finally{renderCashout()}return}
 state.cashouts.unshift({id:'cash'+Date.now(),name:name,email:email,method:method,bkash_number:bkash,points:1000,amount_bdt:250,status:'pending',created_at:new Date().toISOString()});
 save();renderCashout();toast('Cash Out আবেদন জমা হয়েছে ⏳ Admin Approve করলে '+method+'-এ '+(method==='bKash'?'৳250':'$2.50')+' যাবে')};
 async function initDb(){updateAuthUi();if(!window.DB_CONFIGURED)return;
@@ -373,7 +397,7 @@ let ins=await sb.from('payments').insert({user_id:currentUser.id,name:name,email
 if(ins.error){await sb.storage.from('payments').remove([path]);throw ins.error}
 $('payFile').value='';await loadDb();toast('পেমেন্ট স্ক্রিনশট জমা হয়েছে ⏳ Admin Approve করলে পয়েন্ট যোগ হবে')}
 catch(e){console.error(e);toast('পেমেন্ট স্ক্রিনশট জমা হয়নি — আবার চেষ্টা করো')}
-finally{btn.disabled=false}return}
+finally{renderCashout()}return}
 try{let blob=await compressImage(f);let reader=new FileReader();
 reader.onload=()=>{state.payments.unshift({id:'pay'+Date.now(),name:name,email:email,tier:tier,points:tier,amount_text:amountText,method:method,image:reader.result,status:'pending',created_at:new Date().toISOString()});
 $('payFile').value='';save();renderPayStatus();toast('পেমেন্ট স্ক্রিনশট জমা হয়েছে ⏳ Admin Approve করলে পয়েন্ট যোগ হবে')};
