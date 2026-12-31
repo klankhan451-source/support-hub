@@ -48,7 +48,13 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stUsers">0</b>👥 Users</div>
 <div class="card stat"><b id="stProofs">0</b>📸 Proof Pending</div>
 <div class="card stat"><b id="stPayments">0</b>🧾 Payment Pending</div>
+<div class="card stat"><b id="stCashouts">0</b>💸 Cash Out Pending</div>
 </section>
+
+<section class="card"><h2>💸 Pending Cash Out — 1000 পয়েন্ট = ৳250 bKash</h2>
+<p class="muted">User-এর bKash নম্বরে <b>৳250 পাঠিয়ে তারপর Approve</b> করো — Approve করলে user-এর অ্যাকাউন্ট থেকে <b>1000 পয়েন্ট কেটে যাবে</b>। ভুল/ভুয়া হলে <b>Reject</b> — পয়েন্ট কাটা হবে না।</p>
+<div class="list" id="cashoutList"></div>
+<h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Cash Out History</h3><div class="list" id="cashoutHistory"></div></section>
 
 <section class="card"><h2>🧾 Pending পেমেন্ট — টাকার স্ক্রিনশট চেক করো</h2>
 <p class="muted">bKash / PayPal / Binance পেমেন্টের স্ক্রিনশট দেখো। টাকা ঠিকমতো এসেছে নিশ্চিত হলে <b>Approve</b> — পয়েন্ট user-এর অ্যাকাউন্টে যোগ হবে। ভুল/ভুয়া হলে <b>Reject (পয়েন্ট নেই)</b>।</p>
@@ -80,7 +86,7 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 const KEY='supportHubV2',PIN='1234';
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state)state={points:50,supportsGiven:0,links:[],campaigns:[],supported:{},users:{},proofs:[]};
-if(!state.proofs)state.proofs=[];if(!state.payments)state.payments=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
+if(!state.proofs)state.proofs=[];if(!state.payments)state.payments=[];if(!state.cashouts)state.cashouts=[];if(!state.supported)state.supported={};if(!state.users)state.users={};if(!state.links)state.links=[];if(!state.campaigns)state.campaigns=[];
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){if(window.DB_CONFIGURED)return true;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
 function toast(m){let t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -110,6 +116,9 @@ let payr=await sb.from('payments').select('*').order('created_at',{ascending:fal
 if(payr.error){console.error(payr.error);state.payments=[]}
 else state.payments=await Promise.all((payr.data||[]).map(async x=>{let signed=await sb.storage.from('payments').createSignedUrl(x.image_path,3600);
 return{id:x.id,userId:x.user_id,name:x.name,email:x.email,tier:x.tier,points:x.points,amountText:x.amount_text||'',method:x.method,image:signed.data?.signedUrl||'',status:x.status,time:x.created_at}}));
+let cashr=await sb.from('cashout_requests').select('*').order('created_at',{ascending:false});
+if(cashr.error){console.error(cashr.error);state.cashouts=[]}
+else state.cashouts=(cashr.data||[]).map(x=>({id:x.id,userId:x.user_id,name:x.name,email:x.email,bkash:x.bkash_number,points:x.points,amount:x.amount_bdt,status:x.status,time:x.created_at}));
 state.profiles=ur.data||[];state.users={};state.userIds={};
 state.profiles.forEach(u=>{let n=u.display_name||u.email;state.users[n]=u.points;state.userIds[n]=u.id});
 $('loginCard').style.display='none';$('panel').style.display='block';render()}
@@ -139,6 +148,10 @@ function paymentRow(p,pending){return `<article class="card" style="margin:0"><h
 <a href="${p.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${p.image}" alt="Payment screenshot by ${esc(p.name)}"></a>
 ${pending?`<div class="actions"><button class="gold" onclick="approvePayment('${p.id}')">✅ Approve — ${p.points} পয়েন্ট দাও</button><button class="secondary" onclick="rejectPayment('${p.id}')">❌ Reject — পয়েন্ট নয়</button></div>`:''}</article>`}
 
+function cashoutRow(c,pending){let prof=(state.profiles||[]).find(u=>u.id===c.userId);return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">💸 ${esc(c.name)} <span class="handle">${esc(c.email)}</span></h3>
+<span class="tag">⭐ 1000 পয়েন্ট</span><span class="tag">💵 ৳250</span><span class="tag">bKash: ${esc(c.bkash||'')}</span>${prof?`<span class="tag">User-এর পয়েন্ট এখন: ${prof.points}</span>`:''}<span class="tag">${pending?'⏳ Pending':c.status==='approved'?'✅ Approved (1000 পয়েন্ট কেটেছে)':'❌ Rejected (পয়েন্ট কাটেনি)'}</span><span class="tag">${esc((c.time||'').slice(0,16).replace('T',' '))}</span>
+${pending?`<div class="actions"><button class="gold" onclick="approveCashout('${c.id}')">✅ ৳250 bKash পাঠিয়েছি — Approve (1000 পয়েন্ট কাটো)</button><button class="secondary" onclick="rejectCashout('${c.id}')">❌ Reject — পয়েন্ট কাটবে না</button></div>`:''}</article>`}
+
 function campaignRow(c){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📣 ${esc(c.title)}</h3>
 <span class="tag">${esc(c.platform)}</span><span class="tag">চায়: ${esc(c.want||'Follow')}</span><span class="tag">লক্ষ্য ${c.target}</span><span class="tag">⭐ ${c.points} পয়েন্ট</span>
 <p class="muted"><span class="handle">${esc(c.url)}</span></p>
@@ -155,6 +168,10 @@ let pp=state.proofs.filter(x=>x.status==='pending'),ph=state.proofs.filter(x=>x.
 $('stProofs').textContent=pp.length;
 let payp=(state.payments||[]).filter(x=>x.status==='pending'),payh=(state.payments||[]).filter(x=>x.status!=='pending');
 $('stPayments').textContent=payp.length;
+let cashp=(state.cashouts||[]).filter(x=>x.status==='pending'),cashh=(state.cashouts||[]).filter(x=>x.status!=='pending');
+$('stCashouts').textContent=cashp.length;
+$('cashoutList').innerHTML=cashp.length?cashp.map(x=>cashoutRow(x,true)).join(''):'<p class="muted">Pending Cash Out নেই।</p>';
+$('cashoutHistory').innerHTML=cashh.length?cashh.slice(0,20).map(x=>cashoutRow(x,false)).join(''):'<p class="muted">এখনো কোনো Cash Out-এর সিদ্ধান্ত হয়নি।</p>';
 $('paymentList').innerHTML=payp.length?payp.map(x=>paymentRow(x,true)).join(''):'<p class="muted">Pending পেমেন্ট নেই।</p>';
 $('paymentHistory').innerHTML=payh.length?payh.slice(0,20).map(x=>paymentRow(x,false)).join(''):'<p class="muted">এখনো কোনো পেমেন্টের সিদ্ধান্ত হয়নি।</p>';
 $('proofList').innerHTML=pp.length?pp.map(x=>proofRow(x,true)).join(''):'<p class="muted">Pending স্ক্রিনশট প্রমাণ নেই।</p>';
@@ -167,6 +184,14 @@ else{$('userList').innerHTML=names.length?names.map(n=>`<article class="card" st
 <div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 save()}
 
+window.approveCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_cashout',{p_cashout_id:id}),'✅ Cash Out Approve — 1000 পয়েন্ট কেটেছে, ৳250 bKash');
+let c=(state.cashouts||[]).find(v=>v.id===id);if(!c||c.status!=='pending')return;
+if((state.points||0)<1000)return toast('User-এর 1000 পয়েন্ট নেই');
+c.status='approved';c.decidedAt=new Date().toISOString();state.points-=1000;
+render();toast('✅ Cash Out Approve — '+c.name+'-এর 1000 পয়েন্ট কেটেছে')};
+window.rejectCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_cashout',{p_cashout_id:id}),'❌ Cash Out Reject — পয়েন্ট কাটা হয়নি');
+let c=(state.cashouts||[]).find(v=>v.id===id);if(!c||c.status!=='pending')return;c.status='rejected';c.decidedAt=new Date().toISOString();
+render();toast('❌ Cash Out Reject — কোনো পয়েন্ট কাটা হয়নি')};
 window.approvePayment=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_payment',{p_payment_id:id}),'✅ Payment Approve — পয়েন্ট যোগ হয়েছে ⭐');
 let p=(state.payments||[]).find(v=>v.id===id);if(!p||p.status!=='pending')return;p.status='approved';p.decidedAt=new Date().toISOString();
 state.users[p.name]=(state.users[p.name]||0)+p.points;state.points=(state.points||0)+p.points;
