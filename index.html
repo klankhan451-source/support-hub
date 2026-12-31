@@ -144,6 +144,7 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <div class="card"><h3>⭐ 500 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="2.5">৳250</span></b><br>= <b>500 ফলোয়ার / 500 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
 <div class="card"><h3>⭐ 1000 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="5">৳500</span></b><br>= <b>1000 ফলোয়ার / 1000 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
 </div>
+<p class="muted"><b>নিজের মতো Recharge:</b> 100 থেকে 1000, 5000, 10000 বা তার বেশি — যেকোনো সংখ্যার পয়েন্ট নিতে পারো। হিসাব: <b>100 পয়েন্ট = ৳50 / $0.50</b>, সেই অনুপাতে দাম (যেমন 5000 পয়েন্ট = ৳2500 / $25, 10000 পয়েন্ট = ৳5000 / $50)। নিচের ফর্মে সংখ্যা লিখলেই দাম দেখাবে।</p>
 <p class="muted"><b>হিসাব সহজ:</b> 100 পয়েন্ট = 100 ফলোয়ার। পয়েন্ট কেনার জন্য bKash-এ টাকা পাঠিয়ে WhatsApp-এ স্ক্রিনশট পাঠাও। যারা অ্যাড ক্যাম্পেইন করবে, তাদের ক্যাম্পেইনের উপর ভিত্তি করে ফলোয়ার হবে — 100 পয়েন্টে 100 হতে পারে, 200 হতে পারে, 5000-ও হতে পারে।</p>
 <div id="intlPay" style="display:none">
 <div class="buySteps">
@@ -163,7 +164,9 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <p class="muted"><small>⚠️ টাকা পাঠানোর আগে নম্বরটা ভালো করে মিলিয়ে নাও: <b>01842793958</b>। ভুল নম্বরে টাকা গেলে ফেরত পাওয়া যাবে না।</small></p></div>
 <div class="proofBox" id="payBox" style="text-align:left"><b>🧾 পেমেন্ট স্ক্রিনশট জমা দাও / Payment Screenshot</b>
 <p class="muted" style="margin:6px 0">টাকা পাঠানোর পর এখানে পেমেন্টের স্ক্রিনশট জমা দাও। Admin চেক করে Approve করলে পয়েন্ট তোমার অ্যাকাউন্টে যোগ হবে।</p>
-<label>কত পয়েন্ট কিনেছো? *</label><select id="payTier"><option value="100">100 পয়েন্ট</option><option value="500">500 পয়েন্ট</option><option value="1000">1000 পয়েন্ট</option></select>
+<label>কত পয়েন্ট Recharge করবে? সংখ্যা লেখো * (সর্বনিম্ন 100)</label><input id="payTier" type="number" min="100" step="1" value="100" inputmode="numeric" placeholder="যেমন: 1000, 5000, 10000" oninput="updatePayPrice()">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button type="button" class="secondary" onclick="setPayPoints(100)">100</button><button type="button" class="secondary" onclick="setPayPoints(500)">500</button><button type="button" class="secondary" onclick="setPayPoints(1000)">1000</button><button type="button" class="secondary" onclick="setPayPoints(5000)">5000</button><button type="button" class="secondary" onclick="setPayPoints(10000)">10000</button></div>
+<div id="payPriceShow" class="proofStatus" style="font-size:18px;font-weight:700;color:#fbbf24"></div>
 <label>তোমার নাম *</label><input id="payName" required placeholder="যেমন: Khorshed Alam" autocomplete="name">
 <label>তোমার অ্যাকাউন্টের Email *</label><input id="payEmail" required type="email" placeholder="you@example.com" autocomplete="email">
 <label>পেমেন্টের মাধ্যম *</label><select id="payMethod"><option value="bKash">bKash</option><option value="PayPal">PayPal</option><option value="Binance">Binance</option></select>
@@ -385,14 +388,17 @@ catch(e){console.error(e);toast(String(e.message||e).includes('duplicate')||Stri
 function compressImage(f){return new Promise((res,rej)=>{let img=new Image(),u=URL.createObjectURL(f);
 img.onload=()=>{let scale=Math.min(1,900/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',.72)};
 img.onerror=rej;img.src=u})}
-window.submitPayment=async()=>{let tier=+$('payTier').value;let name=($('payName').value||'').trim();let email=($('payEmail').value||'').trim();let method=$('payMethod').value;let f=$('payFile').files[0];
-if(![100,500,1000].includes(tier))return toast('কত পয়েন্ট কিনেছো বেছে নাও');
+window.payPriceText=function(pts){let taka=pts*0.5,usd=pts*0.005;let takaTxt='৳'+taka.toLocaleString('en-US',{maximumFractionDigits:2});let usdTxt='$'+usd.toFixed(2);let local='';try{if(typeof COUNTRIES!=='undefined'&&typeof fmtPrice==='function'){let c=COUNTRIES.find(x=>x[0]===window.selectedCountry);if(c&&c[0]!=='BD'&&c[0]!=='US')local=fmtPrice(usd,c)+' • '}}catch(e){}return local+takaTxt+' / '+usdTxt};
+window.updatePayPrice=function(){let el=$('payPriceShow');if(!el)return;let pts=Math.floor(+($('payTier').value||0));if(!pts||pts<100){el.textContent='সর্বনিম্ন 100 পয়েন্ট লেখো (100 পয়েন্ট = ৳50 / $0.50)';el.style.color='#fca5a5';return}el.style.color='#fbbf24';el.textContent='⭐ '+pts.toLocaleString('en-US')+' পয়েন্ট = '+window.payPriceText(pts)+' — এই টাকা পাঠিয়ে স্ক্রিনশট জমা দাও'};
+window.setPayPoints=function(n){$('payTier').value=n;window.updatePayPrice()};
+window.submitPayment=async()=>{let tier=Math.floor(+$('payTier').value);let name=($('payName').value||'').trim();let email=($('payEmail').value||'').trim();let method=$('payMethod').value;let f=$('payFile').files[0];
+if(!tier||tier<100)return toast('সর্বনিম্ন 100 পয়েন্ট লেখো — যেমন 1000, 5000, 10000');
 if(!name)return toast('তোমার নাম লেখো');
 if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast('তোমার অ্যাকাউন্টের Email লেখো');
 if(!f)return toast('পেমেন্ট স্ক্রিনশট ছবি বেছে নাও 📸');
 if(!f.type.startsWith('image/'))return toast('শুধু ছবি / screenshot দাও');
 if(f.size>8*1024*1024)return toast('ছবি অনেক বড় — 8MB-এর নিচে দাও');
-let usd={100:'0.5',500:'2.5',1000:'5'}[tier];let priceEl=document.querySelector('.priceVal[data-usd="'+usd+'"]');let amountText=priceEl?priceEl.textContent.trim():'';
+let amountText=window.payPriceText(tier);
 if(window.DB_CONFIGURED){if(!requireLogin())return;
 let btn=$('paySubmitBtn');btn.disabled=true;
 try{let blob=await compressImage(f);let path=currentUser.id+'/'+tier+'-'+Date.now()+'.jpg';
@@ -408,6 +414,7 @@ $('payFile').value='';save();renderPayStatus();toast('পেমেন্ট স�
 reader.onerror=()=>toast('পেমেন্ট স্ক্রিনশট জমা হয়নি — আবার চেষ্টা করো');reader.readAsDataURL(blob)}
 catch(e){toast('পেমেন্ট স্ক্রিনশট জমা হয়নি — আবার চেষ্টা করো')}};
 
+if($('payTier'))window.updatePayPrice();if($('payMethod'))$('payMethod').addEventListener('change',window.updatePayPrice);
 $('platform').innerHTML=$('cPlatform').innerHTML=PLATFORMS.map(p=>`<option>${p[0]}</option>`).join('');
 const WANT_LABELS={'Follow':'👥 Follow / ফলোয়ার বাড়াও','Subscribe':'▶️ Subscribe / সাবস্ক্রাইব','Like / React':'👍 Like / React / লাইক দাও','Comment':'💬 Comment / কমেন্ট করো','Share':'🔁 Share / শেয়ার করো','View / Watch':'👁️ View / Watch / ভিডিও-পোস্ট দেখো','Connect':'🤝 Connect / কানেক্ট করো','Star':'⭐ Star / স্টার দাও','Visit Website':'🌐 Visit Website / ওয়েবসাইট দেখো','Join':'➕ Join / জয়েন করো'};
 const SUPPORT_BY_PLATFORM={
@@ -531,6 +538,7 @@ window.applyCountry=function(code,save){window.selectedCountry=code;if(save!==fa
  document.getElementById('bkashPay').style.display=(code==='BD')?'':'none';
  document.getElementById('intlPay').style.display=(code==='BD')?'none':'';
  let pm=document.getElementById('payMethod');if(pm&&!pm.dataset.touched)pm.value=(code==='BD')?'bKash':'Binance';
+ if(window.updatePayPrice)window.updatePayPrice();
  // Language: built-in translations first, Google Translate for all other languages, English fallback
  let lang=c[2];
  if(lang==='bn'||LANG_IDX[lang]!==undefined){clearGoogleTranslate();applyLang(lang)}

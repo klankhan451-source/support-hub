@@ -263,8 +263,8 @@ create table if not exists public.payments (
   user_id uuid not null references public.profiles(id) on delete cascade,
   name text not null,
   email text not null,
-  tier integer not null check (tier in (100,500,1000)),
-  points integer not null check (points in (100,500,1000)),
+  tier integer not null check (tier >= 100),
+  points integer not null check (points >= 100),
   amount_text text,
   method text not null check (method in ('bKash','PayPal','Binance')),
   image_path text not null,
@@ -277,19 +277,20 @@ create table if not exists public.payments (
 alter table public.payments enable row level security;
 
 -- payments: owner and admin only; a logged-in user submits own pending
--- payment (points must equal the tier, screenshot in own storage folder);
+-- payment (any points >= 100, points must equal the tier column which now
+-- stores the custom amount, screenshot in own storage folder);
 -- approve/reject only through RPCs below (so points are added atomically)
 drop policy if exists payments_select on public.payments;
 create policy payments_select on public.payments for select
   using (user_id = auth.uid() or public.is_admin());
 drop policy if exists payments_insert on public.payments;
 create policy payments_insert on public.payments for insert to authenticated
-  with check (user_id = auth.uid() and status = 'pending' and points = tier
+  with check (user_id = auth.uid() and status = 'pending' and points = tier and points >= 100
               and split_part(image_path,'/',1) = auth.uid()::text);
 
 grant select, insert on public.payments to authenticated;
 
--- Approve payment: add the tier points to the buyer + transaction record
+-- Approve payment: add the paid points (any amount >= 100) to the buyer + transaction record
 create or replace function public.approve_payment(p_payment_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare v_user uuid; v_points integer; v_method text;
@@ -320,7 +321,7 @@ grant execute on function public.approve_payment(uuid) to authenticated;
 grant execute on function public.reject_payment(uuid) to authenticated;
 
 -- ---------- Payment screenshot storage bucket (private) ----------
--- Files live at: payments/<user-id>/<tier>-<timestamp>.jpg
+-- Files live at: payments/<user-id>/<points>-<timestamp>.jpg
 insert into storage.buckets (id, name, public)
 values ('payments', 'payments', false)
 on conflict (id) do nothing;
@@ -521,4 +522,23 @@ begin
             || ' BDT value, account ' || coalesce(v_bkash,''));
 end; $$;
 grant execute on function public.approve_cashout(uuid) to authenticated;
+notify pgrst, 'reload schema';
+
+-- ---------- Recharge custom amount migration (existing database) ----------
+-- Run this block on the LIVE database before/with the app upload that lets
+-- users recharge any points >= 100 (1000, 5000, 10000 or more;
+-- 100 points = 50 BDT / $0.50, proportional: 5000 = 2500 BDT / $25).
+-- Until it runs, the old checks (tier/points in 100,500,1000) reject any
+-- custom amount. The tier column now stores the custom points amount and
+-- points = tier is kept; approve_payment already adds payments.points,
+-- so no RPC change is needed.
+alter table public.payments drop constraint if exists payments_tier_check;
+alter table public.payments drop constraint if exists payments_points_check;
+alter table public.payments add constraint payments_tier_check check (tier >= 100);
+alter table public.payments add constraint payments_points_check check (points >= 100);
+drop policy if exists payments_insert on public.payments;
+create policy payments_insert on public.payments for insert to authenticated
+  with check (user_id = auth.uid() and status = 'pending' and points = tier
+              and points >= 100
+              and split_part(image_path,'/',1) = auth.uid()::text);
 notify pgrst, 'reload schema';
