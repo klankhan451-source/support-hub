@@ -100,13 +100,24 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <p><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট / WhatsApp Support<small>01842793958 — সমস্যা হলে যোগাযোগ করো</small></span></a></p><section class="ad monetagAd"><span class="adTag">📢 স্পন্সর করা বিজ্ঞাপন</span><p class="muted">বিজ্ঞাপনটি দেখতে ক্লিক করো — এতে Support Hub ফ্রি রাখতে সাহায্য হয়।</p><a class="adBtn" href="https://uplcm.com/4/12606191" target="_blank" rel="noopener sponsored nofollow">বিজ্ঞাপন দেখো ↗</a></section>
 </section></div>
 
-<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="globeBtn" id="globeBtn" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="globeLabel">বাংলা</span> ▾</button><button class="pill" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" title="পয়েন্টের দাম দেখো">⭐ <span id="points">0</span> Points • দাম দেখো</button></div></header><div id="globePanel"><input id="countrySearch" placeholder="🔎 Search country / language / দেশ খুঁজো" oninput="renderCountries()"><div class="countryGrid" id="countryGrid"></div></div><div id="google_translate_element"></div>
+<header><div class="nav"><div class="brand"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:23px">Support Hub</b><br><small class="muted">সবাই সবাইকে সাপোর্ট করো</small></div></div><button class="globeBtn" id="globeBtn" onclick="toggleGlobe()" aria-label="Language and country">🌐 <span id="globeLabel">বাংলা</span> ▾</button><button class="pill" onclick="document.getElementById('points-hub').scrollIntoView({behavior:'smooth'})" title="পয়েন্ট কেনা ও টাকা তোলা দেখো / Buy points & withdraw">⭐ <span id="points">0</span> Points • কেনা / টাকা তোলো</button></div></header><div id="globePanel"><input id="countrySearch" placeholder="🔎 Search country / language / দেশ খুঁজো" oninput="renderCountries()"><div class="countryGrid" id="countryGrid"></div></div><div id="google_translate_element"></div>
 <main class="wrap">
 <section class="hero"><img src="logo.svg" alt="Support Hub — heart, person and support arrows logo">
 <h1>সবাই সবাইকে সাপোর্ট করো<br><span class="grad">Support Each Other, Grow Together</span></h1>
 <p class="muted">তোমার Facebook, YouTube, Instagram, TikTok, LinkedIn, GitHub, X, Telegram বা Website লিংক দাও। অন্যরা তোমাকে Follow (ফলোয়ার), Subscribe, Like, Comment, Share বা View/Watch সাপোর্ট দেবে। তুমিও অন্যদের সাপোর্ট করে পয়েন্ট পাবে।</p>
 <p><a class="waBtn" href="https://wa.me/8801842793958" target="_blank" rel="noopener" aria-label="WhatsApp support 01842793958"><span class="waIcon">💬</span><span>WhatsApp সাপোর্ট / WhatsApp Support<small>সমস্যা হলে মেসেজ করো: 01842793958</small></span></a></p></section>
-<section class="card bkashBox" id="buy-points"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
+<section id="points-hub" style="margin:14px 0;scroll-margin-top:90px">
+<div style="background:linear-gradient(135deg,#7c3aed,#ec4899 55%,#f59e0b);border-radius:22px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 14px 34px #00000066">
+<div style="font-size:34px;line-height:1">💸⭐</div>
+<h2 style="margin:8px 0 6px;font-size:clamp(22px,5vw,34px);line-height:1.25">১০০০ পয়েন্ট হলেই বিকাশে ২৫০ টাকা Withdraw!</h2>
+<p style="margin:0;font-size:clamp(15px,3.5vw,19px);font-weight:800;line-height:1.5">1000 points = ৳250 bKash withdraw<br><span style="font-weight:600">সাপোর্ট করে পয়েন্ট জমাও, ১০০০ পয়েন্ট হলে নিজের বিকাশ নম্বরে টাকা তুলে নাও।</span></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px">
+<button class="gold" onclick="document.getElementById('buy-points').scrollIntoView({behavior:'smooth'})" style="flex:1 1 220px;max-width:340px">⭐ পয়েন্ট কিনুন / Buy Points</button>
+<button onclick="document.getElementById('cashout').scrollIntoView({behavior:'smooth'})" style="flex:1 1 220px;max-width:340px;background:#fff;color:#9d174d;border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:900;cursor:pointer">💸 টাকা তুলুন / Cash Out — 1000 = ৳250</button>
+</div>
+</div>
+</section>
+<section class="card bkashBox" id="buy-points" style="scroll-margin-top:90px"><h2>⭐ পয়েন্ট কিনুন / Buy Points</h2>
 <p class="muted">ক্যাম্পেইন চালাতে পয়েন্ট কম পড়লে <b>bKash</b>-এ টাকা পাঠিয়ে পয়েন্ট কিনতে পারো।<br>Need more points for your campaign? Pay by <b>bKash</b>.</p>
 <div class="buySteps">
 <div class="card"><h3>⭐ 100 পয়েন্ট</h3><p class="muted"><b style="font-size:28px;color:#fbbf24"><span class="priceVal" data-usd="0.5">৳50</span></b><br>= <b>100 ফলোয়ার / 100 সাপোর্ট</b><br>1 পয়েন্ট = 1 সাপোর্ট</p></div>
@@ -141,8 +152,8 @@ body.gated #globePanel{position:fixed;top:0;left:0;right:0;z-index:80}
 <div id="payStatus" style="margin-top:10px"></div></div>
 </section>
 
-<section class="card" id="cashout" style="margin:12px 0"><h2>💸 পয়েন্ট দিয়ে টাকা নাও / Cash Out</h2>
-<p class="muted"><b>1000 পয়েন্ট = ৳250 bKash</b><br>তোমার পয়েন্ট 1000 বা বেশি হলে এখানে আবেদন করো। Admin চেক করে Approve করলে 1000 পয়েন্ট কেটে তোমার bKash নম্বরে ৳250 পাঠানো হবে।<br>1000 points = ৳250 by bKash. Apply when you have at least 1000 points.</p>
+<section class="card" id="cashout" style="margin:12px 0;scroll-margin-top:90px"><h2>💸 পয়েন্ট দিয়ে বিকাশে টাকা তুলুন / Cash Out (Withdraw)</h2>
+<p class="muted"><b style="font-size:20px;color:#fbbf24">১০০০ পয়েন্ট = বিকাশে ২৫০ টাকা Withdraw</b><br><b>1000 points = ৳250 bKash withdraw</b><br>তোমার পয়েন্ট 1000 বা বেশি হলে এখানে আবেদন করো। Admin চেক করে Approve করলে 1000 পয়েন্ট কেটে তোমার bKash নম্বরে ৳250 পাঠানো হবে।<br>1000 points = ৳250 by bKash. Apply when you have at least 1000 points.</p>
 <p class="muted">⭐ তোমার পয়েন্ট: <b id="cashoutPoints">0</b> / 1000</p>
 <div id="cashoutNeed" class="proofStatus"></div>
 <div id="cashoutForm" style="display:none;text-align:left">
