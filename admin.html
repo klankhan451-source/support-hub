@@ -51,8 +51,8 @@ input:focus{outline:2px solid #ec4899}button{border:0;border-radius:12px;padding
 <div class="card stat"><b id="stCashouts">0</b>💸 Cash Out Pending</div>
 </section>
 
-<section class="card"><h2>💸 Pending Cash Out — 1000 পয়েন্ট = ৳250 bKash</h2>
-<p class="muted">User-এর bKash নম্বরে <b>৳250 পাঠিয়ে তারপর Approve</b> করো — Approve করলে user-এর অ্যাকাউন্ট থেকে <b>1000 পয়েন্ট কেটে যাবে</b>। ভুল/ভুয়া হলে <b>Reject</b> — পয়েন্ট কাটা হবে না।</p>
+<section class="card"><h2>💸 Pending Cash Out — 1000 পয়েন্ট = ৳250 / $2.50 (বেশি পয়েন্টে অনুপাতে বেশি)</h2>
+<p class="muted">প্রতিটা আবেদনে লেখা পয়েন্ট অনুযায়ী টাকা পাঠাও (যেমন 1500 পয়েন্ট = ৳375 / $3.75), <b>টাকা পাঠিয়ে তারপর Approve</b> করো — Approve করলে user-এর অ্যাকাউন্ট থেকে <b>আবেদনের পয়েন্ট কেটে যাবে</b>। ভুল/ভুয়া হলে <b>Reject</b> — পয়েন্ট কাটা হবে না।</p>
 <div class="list" id="cashoutList"></div>
 <h3 style="margin-top:20px">🗂️ আগের সিদ্ধান্ত / Cash Out History</h3><div class="list" id="cashoutHistory"></div></section>
 
@@ -148,9 +148,9 @@ function paymentRow(p,pending){return `<article class="card" style="margin:0"><h
 <a href="${p.image}" target="_blank" rel="noopener" title="বড় করে দেখো"><img class="proofImg" src="${p.image}" alt="Payment screenshot by ${esc(p.name)}"></a>
 ${pending?`<div class="actions"><button class="gold" onclick="approvePayment('${p.id}')">✅ Approve — ${p.points} পয়েন্ট দাও</button><button class="secondary" onclick="rejectPayment('${p.id}')">❌ Reject — পয়েন্ট নয়</button></div>`:''}</article>`}
 
-function cashoutRow(c,pending){let prof=(state.profiles||[]).find(u=>u.id===c.userId);return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">💸 ${esc(c.name)} <span class="handle">${esc(c.email)}</span></h3>
-<span class="tag">⭐ 1000 পয়েন্ট</span><span class="tag">💵 ৳250</span><span class="tag">bKash: ${esc(c.bkash||'')}</span>${prof?`<span class="tag">User-এর পয়েন্ট এখন: ${prof.points}</span>`:''}<span class="tag">${pending?'⏳ Pending':c.status==='approved'?'✅ Approved (1000 পয়েন্ট কেটেছে)':'❌ Rejected (পয়েন্ট কাটেনি)'}</span><span class="tag">${esc((c.time||'').slice(0,16).replace('T',' '))}</span>
-${pending?`<div class="actions"><button class="gold" onclick="approveCashout('${c.id}')">✅ ৳250 bKash পাঠিয়েছি — Approve (1000 পয়েন্ট কাটো)</button><button class="secondary" onclick="rejectCashout('${c.id}')">❌ Reject — পয়েন্ট কাটবে না</button></div>`:''}</article>`}
+function cashoutRow(c,pending){let prof=(state.profiles||[]).find(u=>u.id===c.userId);let cpts=c.points||1000;let foreign=/^(Binance|PayPal):/.test(c.bkash||'');let camt=foreign?'$'+(cpts*0.0025).toFixed(2):'৳'+Number(c.amount!=null?c.amount:cpts*0.25).toFixed(2).replace(/\.00$/,'');return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">💸 ${esc(c.name)} <span class="handle">${esc(c.email)}</span></h3>
+<span class="tag">⭐ ${cpts} পয়েন্ট</span><span class="tag">💵 ${camt}</span><span class="tag">${foreign?'Account':'bKash'}: ${esc(c.bkash||'')}</span>${prof?`<span class="tag">User-এর পয়েন্ট এখন: ${prof.points}</span>`:''}<span class="tag">${pending?'⏳ Pending':c.status==='approved'?'✅ Approved ('+cpts+' পয়েন্ট কেটেছে)':'❌ Rejected (পয়েন্ট কাটেনি)'}</span><span class="tag">${esc((c.time||'').slice(0,16).replace('T',' '))}</span>
+${pending?`<div class="actions"><button class="gold" onclick="approveCashout('${c.id}')">✅ ${camt} পাঠিয়েছি — Approve (${cpts} পয়েন্ট কাটো)</button><button class="secondary" onclick="rejectCashout('${c.id}')">❌ Reject — পয়েন্ট কাটবে না</button></div>`:''}</article>`}
 
 function campaignRow(c){return `<article class="card" style="margin:0"><h3 style="margin:0 0 6px">📣 ${esc(c.title)}</h3>
 <span class="tag">${esc(c.platform)}</span><span class="tag">চায়: ${esc(c.want||'Follow')}</span><span class="tag">লক্ষ্য ${c.target}</span><span class="tag">⭐ ${c.points} পয়েন্ট</span>
@@ -184,11 +184,12 @@ else{$('userList').innerHTML=names.length?names.map(n=>`<article class="card" st
 <div class="actions"><button class="gold" onclick="quickGive('${esc(n).replace(/'/g,"\\'")}')">+100 পয়েন্ট</button></div></article>`).join(''):'<p class="muted">User নেই।</p>'}
 save()}
 
-window.approveCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_cashout',{p_cashout_id:id}),'✅ Cash Out Approve — 1000 পয়েন্ট কেটেছে, ৳250 bKash');
+window.approveCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('approve_cashout',{p_cashout_id:id}),'✅ Cash Out Approve — আবেদনের পয়েন্ট কেটেছে');
 let c=(state.cashouts||[]).find(v=>v.id===id);if(!c||c.status!=='pending')return;
-if((state.points||0)<1000)return toast('User-এর 1000 পয়েন্ট নেই');
-c.status='approved';c.decidedAt=new Date().toISOString();state.points-=1000;
-render();toast('✅ Cash Out Approve — '+c.name+'-এর 1000 পয়েন্ট কেটেছে')};
+let cpts=c.points||1000;
+if((state.points||0)<cpts)return toast('User-এর '+cpts+' পয়েন্ট নেই');
+c.status='approved';c.decidedAt=new Date().toISOString();state.points-=cpts;
+render();toast('✅ Cash Out Approve — '+c.name+'-এর '+cpts+' পয়েন্ট কেটেছে')};
 window.rejectCashout=id=>{if(window.DB_CONFIGURED)return dbAction(()=>sb.rpc('reject_cashout',{p_cashout_id:id}),'❌ Cash Out Reject — পয়েন্ট কাটা হয়নি');
 let c=(state.cashouts||[]).find(v=>v.id===id);if(!c||c.status!=='pending')return;c.status='rejected';c.decidedAt=new Date().toISOString();
 render();toast('❌ Cash Out Reject — কোনো পয়েন্ট কাটা হয়নি')};

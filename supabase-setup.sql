@@ -381,3 +381,144 @@ begin
   if not found then raise exception 'profile not found'; end if;
 end; $$;
 grant execute on function public.update_my_profile(integer,text) to authenticated;
+
+-- ---------- Cash out: any points >= 1000, 1000 points = 250 BDT / $2.50, proportional ----------
+create table if not exists public.cashout_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  name text not null,
+  email text not null,
+  bkash_number text not null check (bkash_number ~ '^01[3-9][0-9]{8}$'),
+  points integer not null default 1000 constraint cashout_requests_points_check check (points >= 1000),
+  amount_bdt numeric(12,2) not null default 250 constraint cashout_requests_amount_bdt_check check (amount_bdt = points * 0.25),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  decided_by uuid references public.profiles(id)
+);
+alter table public.cashout_requests enable row level security;
+
+-- One pending cashout per user at a time
+create unique index if not exists cashout_one_pending_per_user
+  on public.cashout_requests(user_id) where status = 'pending';
+
+-- cashout_requests: owner and admin only; a logged-in user submits own
+-- pending request only when their profile really has >= the requested points;
+-- approve/reject only through RPCs below (points deducted atomically)
+create or replace function public.has_points(p_points integer)
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.profiles
+                  where id = auth.uid() and points >= p_points);
+$$;
+grant execute on function public.has_points(integer) to authenticated;
+
+drop policy if exists cashout_select on public.cashout_requests;
+create policy cashout_select on public.cashout_requests for select
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists cashout_insert on public.cashout_requests;
+create policy cashout_insert on public.cashout_requests for insert to authenticated
+  with check (user_id = auth.uid() and status = 'pending'
+              and points >= 1000 and amount_bdt = points * 0.25
+              and public.has_points(points));
+
+grant select, insert on public.cashout_requests to authenticated;
+
+-- Approve cashout: admin sends the proportional amount first (1000 points
+-- = 250 BDT / $2.50, e.g. 1500 points = 375 BDT / $3.75), then approves
+-- here; the requested points are deducted atomically + transaction record.
+-- Fails (request stays pending) if the user no longer has those points.
+create or replace function public.approve_cashout(p_cashout_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_user uuid; v_bkash text; v_points integer; v_amount numeric;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select user_id, bkash_number, points, amount_bdt
+    into v_user, v_bkash, v_points, v_amount
+    from public.cashout_requests
+   where id = p_cashout_id and status = 'pending'
+   for update;
+  if not found then raise exception 'cashout not pending'; end if;
+  update public.profiles set points = points - v_points
+   where id = v_user and points >= v_points;
+  if not found then raise exception 'user does not have enough points'; end if;
+  update public.cashout_requests
+     set status = 'approved', decided_at = now(), decided_by = auth.uid()
+   where id = p_cashout_id;
+  insert into public.point_transactions(user_id, amount, reason)
+    values (v_user, -v_points,
+            'cashout approved ' || v_points || ' points = ' || v_amount
+            || ' BDT value, account ' || coalesce(v_bkash,''));
+end; $$;
+
+create or replace function public.reject_cashout(p_cashout_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  update public.cashout_requests
+     set status = 'rejected', decided_at = now(), decided_by = auth.uid()
+   where id = p_cashout_id and status = 'pending';
+  if not found then raise exception 'cashout not pending'; end if;
+end; $$;
+
+grant execute on function public.approve_cashout(uuid) to authenticated;
+grant execute on function public.reject_cashout(uuid) to authenticated;
+notify pgrst, 'reload schema';
+
+-- ---------- Cash out foreign: Binance/PayPal account in bkash_number ----------
+-- bkash_number now stores: BD bKash number, or "Binance: <UID>", or "PayPal: <email>".
+-- 1000 points = 250 BDT bKash / $2.50 Binance or PayPal, proportional above 1000.
+alter table public.cashout_requests drop constraint if exists cashout_requests_bkash_number_check;
+alter table public.cashout_requests add constraint cashout_requests_bkash_number_check
+  check (bkash_number ~ '^01[3-9][0-9]{8}$'
+         or bkash_number ~ '^Binance: [0-9]{5,20}$'
+         or bkash_number ~ '^PayPal: [^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$');
+notify pgrst, 'reload schema';
+
+-- ---------- Cash out variable amount migration (existing database) ----------
+-- Run this block on the LIVE database before/with the app upload that lets
+-- users write any points >= 1000 (e.g. 1500 points = 375 BDT / $3.75).
+-- Until it runs, the old checks (points = 1000, amount_bdt = 250) reject
+-- any request above 1000 points.
+alter table public.cashout_requests drop constraint if exists cashout_requests_points_check;
+alter table public.cashout_requests drop constraint if exists cashout_requests_amount_bdt_check;
+alter table public.cashout_requests alter column amount_bdt type numeric(12,2);
+alter table public.cashout_requests add constraint cashout_requests_points_check
+  check (points >= 1000);
+alter table public.cashout_requests add constraint cashout_requests_amount_bdt_check
+  check (amount_bdt = points * 0.25);
+create or replace function public.has_points(p_points integer)
+returns boolean language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.profiles
+                  where id = auth.uid() and points >= p_points);
+$$;
+grant execute on function public.has_points(integer) to authenticated;
+
+drop policy if exists cashout_insert on public.cashout_requests;
+create policy cashout_insert on public.cashout_requests for insert to authenticated
+  with check (user_id = auth.uid() and status = 'pending'
+              and points >= 1000 and amount_bdt = points * 0.25
+              and public.has_points(points));
+create or replace function public.approve_cashout(p_cashout_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_user uuid; v_bkash text; v_points integer; v_amount numeric;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select user_id, bkash_number, points, amount_bdt
+    into v_user, v_bkash, v_points, v_amount
+    from public.cashout_requests
+   where id = p_cashout_id and status = 'pending'
+   for update;
+  if not found then raise exception 'cashout not pending'; end if;
+  update public.profiles set points = points - v_points
+   where id = v_user and points >= v_points;
+  if not found then raise exception 'user does not have enough points'; end if;
+  update public.cashout_requests
+     set status = 'approved', decided_at = now(), decided_by = auth.uid()
+   where id = p_cashout_id;
+  insert into public.point_transactions(user_id, amount, reason)
+    values (v_user, -v_points,
+            'cashout approved ' || v_points || ' points = ' || v_amount
+            || ' BDT value, account ' || coalesce(v_bkash,''));
+end; $$;
+grant execute on function public.approve_cashout(uuid) to authenticated;
+notify pgrst, 'reload schema';
