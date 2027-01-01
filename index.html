@@ -669,4 +669,75 @@ window.openPanel=function(v){
  document.getElementById('panelModal').scrollTop=0;
  if(v==='withdraw'&&typeof renderCashout==='function')renderCashout();
 };
-</script></body></html>
+</script>
+<!-- SMM-UPGRADE-V1 : SMMGrower-style dashboard layer, additive only. Points logic untouched. -->
+<style>
+#smmDash{margin:18px 0}
+.smmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.smmCard{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff26;border-radius:18px;padding:16px}
+.smmCard b{font-size:26px;display:block}.smmCard small{color:#cbd5e1}
+.smmNav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.smmNav button{background:#ffffff12;color:#fff;border:1px solid #ffffff2a;border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer}
+.smmNav button.on{background:linear-gradient(90deg,#7c3aed,#ec4899)}
+.smmPanel{display:none}.smmPanel.on{display:block}
+.svc{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff1c;flex-wrap:wrap}
+.svc button,.smmBtn{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:900;cursor:pointer}
+details.smmFaq{border:1px solid #ffffff22;border-radius:14px;padding:12px 14px;margin:8px 0;background:#ffffff0a}
+details.smmFaq summary{font-weight:900;cursor:pointer}
+#smmMobileNav{display:none}
+body.light{background:#f1f5f9;color:#0f172a}body.light .card,body.light .smmCard{background:#fff;border-color:#e2e8f0;color:#0f172a}
+body.light .muted,body.light .smmCard small{color:#475569}body.light header{background:#fffffff0}
+body.light .smmNav button{background:#fff;color:#0f172a;border-color:#cbd5e1}
+@media(max-width:700px){#smmMobileNav{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#151a33f2;border:1px solid #ffffff33;border-radius:18px;padding:8px;justify-content:space-around}
+#smmMobileNav button{background:none;border:0;color:#fff;font-size:11px;font-weight:800;cursor:pointer}#smmMobileNav span{display:block;font-size:20px}
+body{padding-bottom:78px}}
+</style>
+<script>
+(function(){
+function el(id){return document.getElementById(id)}
+function pts(){var e=el('points');return e?e.textContent.trim():'0'}
+function campCount(){var c=el('campaigns');return c?c.children.length:0}
+var services=[["📘 Facebook Follow","100 points = 100 supports target"],["▶️ YouTube Subscribe","100 points = 100 supports target"],["📸 Instagram Follow","100 points = 100 supports target"],["🎵 TikTok Follow","100 points = 100 supports target"],["💼 LinkedIn Follow","100 points = 100 supports target"],["✈️ Telegram Join","100 points = 100 supports target"],["❤️ Like / Comment / Share","Screenshot proof = +5 points"],["👀 View / Watch","Screenshot proof = +5 points"]];
+var faqs=[["পয়েন্ট কিভাবে পাবো?","অন্যকে সাপোর্ট করে স্ক্রিনশট দাও, Admin approve হলে +5 points। নতুন অ্যাকাউন্টে ফ্রি 50 points।"],["Withdraw কত পয়েন্টে?","1000 points = ৳250 bKash (Bangladesh) অথবা $2.50 Binance/PayPal (বাইরে)।"],["Recharge কিভাবে?","100 points = ৳50 / $0.50 থেকে শুরু, পেমেন্ট স্ক্রিনশট দিলে Admin approve করে পয়েন্ট যোগ করবে।"],["Referral এ কত পাবো?","বন্ধু join করে approve হলে 500 points।"],["সাপোর্ট কি গ্যারান্টি?","না — 100 points = 100 supports target, মানুষ সাপোর্ট দিলে তবেই বাড়বে। কোনো গ্যারান্টি নেই।"]];
+function build(){
+ var main=document.querySelector('main.wrap'); if(!main||el('smmDash'))return;
+ var d=document.createElement('section');d.id='smmDash';
+ d.innerHTML='<h2>📊 Dashboard</h2><div class="smmGrid">'
+ +'<div class="smmCard"><small>⭐ Points Balance</small><b id="smmPts">'+pts()+'</b><small>Wallet এ দেখো</small></div>'
+ +'<div class="smmCard"><small>🎯 Active Campaigns</small><b id="smmCamp">'+campCount()+'</b><small>তোমার অর্ডার/ক্যাম্পেইন</small></div>'
+ +'<div class="smmCard"><small>🖼️ Proof Reward</small><b>+5</b><small>Approve হলে points</small></div>'
+ +'<div class="smmCard"><small>🎁 Referral Reward</small><b>500</b><small>বন্ধু join হলে points</small></div>'
+ +'<div class="smmCard"><small>💸 Cash-out</small><b>1000</b><small>points = ৳250 / $2.50</small></div></div>'
+ +'<div class="smmNav" id="smmNav"></div><div id="smmPanels"></div>';
+ main.insertBefore(d,main.children[1]||null);
+ var tabs=[["services","🛒 Services"],["orders","📦 My Orders"],["wallet","👛 Wallet"],["tickets","🎫 Support Ticket"],["faq","❓ FAQ"],["notify","🔔 Notifications"],["affiliate","🤝 Affiliate"],["api","🔌 API Docs"]];
+ var nav=el('smmNav'),pan=el('smmPanels');
+ tabs.forEach(function(t,i){var b=document.createElement('button');b.textContent=t[1];b.onclick=function(){show(t[0])};b.id='smmTab-'+t[0];nav.appendChild(b);
+  var p=document.createElement('div');p.className='smmPanel card';p.id='smmPanel-'+t[0];pan.appendChild(p);});
+ var theme=document.createElement('button');theme.textContent='🌗 Theme';theme.onclick=function(){document.body.classList.toggle('light');try{localStorage.setItem('sh-theme',document.body.classList.contains('light')?'light':'dark')}catch(e){}};nav.appendChild(theme);
+ try{if(localStorage.getItem('sh-theme')==='light')document.body.classList.add('light')}catch(e){}
+ el('smmPanel-services').innerHTML='<h3>🛒 Services Catalog</h3>'+services.map(function(x){return '<div class="svc"><span><b>'+x[0]+'</b><br><small>'+x[1]+'</small></span><button onclick="document.getElementById(\'campaignForm\')?.scrollIntoView({behavior:\'smooth\'})">Order / অর্ডার</button></div>'}).join('');
+ el('smmPanel-orders').innerHTML='<h3>📦 My Orders / Campaigns</h3><p class="muted">তোমার তৈরি campaign নিচের Campaigns অংশে status সহ দেখা যাবে। নতুন অর্ডার করতে Services থেকে Order চাপো।</p><button class="smmBtn" onclick="document.getElementById(\'campaigns\')?.scrollIntoView({behavior:\'smooth\'})">Campaigns দেখো</button>';
+ el('smmPanel-wallet').innerHTML='<h3>👛 Wallet</h3><p>⭐ Points: <b id="smmWalletPts">'+pts()+'</b></p><p class="muted">Recharge: 100 points = ৳50/$0.50 • Withdraw: 1000 points = ৳250/$2.50</p><button class="smmBtn" onclick="openPanel(\'recharge\')">🔋 Recharge</button> <button class="smmBtn" onclick="openPanel(\'withdraw\')">💸 Withdraw</button>';
+ el('smmPanel-tickets').innerHTML='<h3>🎫 Support Ticket</h3><label>সমস্যা লেখো</label><textarea id="smmTicket" rows="4" style="width:100%"></textarea><p><button class="smmBtn" onclick="smmSendTicket()">WhatsApp এ পাঠাও</button></p><p class="muted">সরাসরি WhatsApp: 01842793958</p>';
+ el('smmPanel-faq').innerHTML='<h3>❓ FAQ</h3>'+faqs.map(function(f){return '<details class="smmFaq"><summary>'+f[0]+'</summary><p class="muted">'+f[1]+'</p></details>'}).join('');
+ el('smmPanel-notify').innerHTML='<h3>🔔 Notifications</h3><div id="smmNotes"></div>';
+ el('smmPanel-affiliate').innerHTML='<h3>🤝 Affiliate / Referral</h3><p class="muted">বন্ধুকে join করালে approve এর পর 500 points। তোমার referral link নিচের Referral অংশে আছে।</p><button class="smmBtn" onclick="document.getElementById(\'referral\')?.scrollIntoView({behavior:\'smooth\'})">Referral Link দেখো</button>';
+ el('smmPanel-api').innerHTML='<h3>🔌 API Docs (Developer)</h3><p class="muted">Support Hub এখন web app হিসেবে চলে। Planned API: <code>GET /v1/services</code>, <code>POST /v1/orders</code>, <code>GET /v1/orders/{id}</code>, <code>GET /v1/wallet</code> — server API চালু হলে এখানে key ও docs দেওয়া হবে। এখন কোনো API key লাগবে না।</p>';
+ var notes=[];try{notes=JSON.parse(localStorage.getItem('sh-notes')||'[]')}catch(e){}
+ if(!notes.length)notes=[{t:'🎉 Welcome to Support Hub! ফ্রি 50 points দিয়ে শুরু করো।'}];
+ el('smmNotes').innerHTML=notes.map(function(n){return '<p>• '+n.t+'</p>'}).join('');
+ var mn=document.createElement('nav');mn.id='smmMobileNav';
+ mn.innerHTML=[["🏠","Home","window.scrollTo({top:0,behavior:'smooth'})"],["🛒","Services","smmShow('services')"],["📦","Orders","smmShow('orders')"],["👛","Wallet","openPanel('wallet')"],["🎫","Ticket","smmShow('tickets')"]].map(function(x){return '<button onclick="'+x[2]+'"><span>'+x[0]+'</span>'+x[1]+'</button>'}).join('');
+ document.body.appendChild(mn);
+ window.smmShow=show; show('services');
+ setInterval(function(){var a=el('smmPts'),b=el('smmWalletPts'),c=el('smmCamp');if(a)a.textContent=pts();if(b)b.textContent=pts();if(c)c.textContent=campCount()},2000);
+}
+function show(k){document.querySelectorAll('.smmPanel').forEach(function(p){p.classList.toggle('on',p.id==='smmPanel-'+k)});
+ document.querySelectorAll('#smmNav button').forEach(function(b){b.classList.toggle('on',b.id==='smmTab-'+k)});
+ var d=el('smmDash');if(d&&event&&event.type==='click')d.scrollIntoView({behavior:'smooth'});}
+window.smmSendTicket=function(){var t=(el('smmTicket')||{}).value||'';window.open('https://wa.me/8801842793958?text='+encodeURIComponent('Support Hub Ticket: '+t),'_blank')};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+</body></html>
