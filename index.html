@@ -740,4 +740,187 @@ window.smmSendTicket=function(){var t=(el('smmTicket')||{}).value||'';window.ope
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
+<!-- SMM-UPGRADE-V2 : SMMGrower-style home/auth/dashboard shell, additive only. Points/Supabase logic untouched. -->
+<style>
+:root{--sh-bg:#070b1a;--sh-card:#ffffff10;--sh-line:#ffffff24;--sh-acc:#7c3aed;--sh-acc2:#ec4899;--sh-gold:#f59e0b}
+body.gated #loginGate{align-items:center;background:radial-gradient(1000px 560px at 12% -10%,#7c3aed66,transparent 60%),radial-gradient(900px 520px at 95% 0%,#ec48994d,transparent 60%),radial-gradient(700px 500px at 50% 115%,#2563eb40,transparent 60%),#070b1a}
+.shGateWrap{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;width:min(1080px,100%);margin:auto;align-items:stretch}
+.shHome{border:1px solid var(--sh-line);border-radius:26px;padding:30px;background:linear-gradient(160deg,#7c3aed33,#ffffff0a 55%,#ec489926);box-shadow:0 24px 70px #0009;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.shHome .shLogoRow{display:flex;align-items:center;gap:14px}.shHome .shLogoRow img{width:64px;height:64px;border-radius:18px}
+.shHome h1{font-size:clamp(30px,4.6vw,48px);line-height:1.12;margin:20px 0 10px}
+.shHome p{color:#dbe4f5;line-height:1.65;font-size:16px}
+.shStats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.shStat{background:#0b1020b8;border:1px solid var(--sh-line);border-radius:18px;padding:16px}
+.shStat b{font-size:26px;display:block}.shStat small{color:#cbd5e1;line-height:1.45;display:block;margin-top:3px}
+.shTrust{display:flex;gap:8px;flex-wrap:wrap}.shTrust span{border:1px solid var(--sh-line);background:#ffffff10;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}
+.shGateWrap .gateCard{width:100%;margin:0;text-align:left;border-radius:26px;padding:26px 24px;background:linear-gradient(165deg,#ffffff16,#ffffff08);box-shadow:0 24px 70px #0009}
+.shGateWrap .gateCard .gateLogo{width:58px;height:58px;border-radius:18px}
+.shGateWrap .gateCard h1{font-size:28px!important}.shGateWrap .gateTabs{background:#0b1020aa;padding:5px;border-radius:14px;border:1px solid var(--sh-line)}
+.shGateWrap .gateTabs button{border:0;background:transparent;padding:11px 6px;border-radius:10px}
+.shGateWrap .gateTabs button.active{background:linear-gradient(90deg,var(--sh-acc),var(--sh-acc2));box-shadow:0 8px 22px #ec489955}
+.shGateWrap .gateCard input{border-radius:14px;padding:14px;background:#0b1020cc}
+.shGateWrap .gateCard .gateSubmit{padding:15px;font-size:16px;border-radius:14px;box-shadow:0 12px 30px #f59e0b44}
+.shPwWrap{position:relative}.shPwWrap input{padding-right:52px!important}
+.shPwBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#ffffff14;color:#fff;border:1px solid var(--sh-line);border-radius:10px;padding:7px 10px;font-size:15px;cursor:pointer}
+.shPwBtn:hover{transform:translateY(-50%)}
+.shStrength{height:8px;background:#ffffff1c;border-radius:999px;overflow:hidden;margin-top:8px;display:none}
+.shStrength i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width .25s}
+.shStrengthTxt{font-size:12px;color:#cbd5e1;margin-top:5px;display:none}
+/* dashboard shell */
+#shSidebar{display:none}
+@media(min-width:1024px){
+ body:not(.gated){padding-left:238px}
+ #shSidebar{display:flex;position:fixed;left:0;top:0;bottom:0;width:238px;z-index:40;flex-direction:column;gap:4px;padding:18px 14px;background:#0a0f22f2;border-right:1px solid var(--sh-line);backdrop-filter:blur(14px);overflow:auto}
+ body.gated #shSidebar{display:none}
+}
+#shSidebar .shSideBrand{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+#shSidebar .shSideBrand img{width:44px;height:44px;border-radius:13px}
+#shUserCard{background:#ffffff0d;border:1px solid var(--sh-line);border-radius:16px;padding:13px;margin-bottom:14px}
+#shAvatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--sh-acc),var(--sh-acc2));display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:8px}
+#shUserName{font-weight:900;word-break:break-word}#shUserMeta{color:#cbd5e1;font-size:12px;word-break:break-all;line-height:1.5}
+#shSideBal{margin-top:9px;background:linear-gradient(90deg,#7c3aed,#ec4899);border-radius:12px;padding:10px 12px;font-weight:900}
+.shSideBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#e2e8f0;border:1px solid transparent;border-radius:12px;padding:11px 12px;font-weight:800;cursor:pointer;font:inherit}
+.shSideBtn:hover{background:#ffffff10;border-color:var(--sh-line)}
+.shSideBtn.shLogout{margin-top:auto;background:#ef44441f;border-color:#ef444455;color:#fca5a5}
+#shSessionChip{display:none;align-items:center;gap:7px;background:#22c55e1f;border:1px solid #22c55e55;color:#86efac;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.gated) #shSessionChip{display:inline-flex}
+.hero{background:linear-gradient(160deg,#7c3aed2b,#ffffff08 60%,#ec48991f);border:1px solid var(--sh-line);border-radius:26px;padding:28px 20px;margin-top:16px;box-shadow:0 20px 55px #0007}
+.shHeroChips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.shHeroChips span{background:#0b1020b8;border:1px solid var(--sh-line);border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px}
+.brand b{white-space:nowrap}header .nav{flex-wrap:wrap}
+.smmCard{box-shadow:0 14px 36px #0006}.smmCard b{font-size:30px}
+.card{border-radius:20px}
+@media(max-width:900px){
+ .shGateWrap{grid-template-columns:1fr;gap:14px}
+ .shHome{padding:20px}.shHome h1{font-size:29px;margin:14px 0 8px}.shHome p{font-size:14px}
+ .shStats{grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}.shStat{padding:12px}.shStat b{font-size:21px}
+ .shGateWrap .gateCard{padding:20px 16px}
+ .shHome p,.shTrust{display:none}.shHome{padding:16px}.shStats{margin:10px 0 2px}
+ #shSessionChip{display:none!important}
+}
+</style>
+<script>
+(function(){
+function el(id){return document.getElementById(id)}
+function userInfo(){
+ var name='',email='';
+ try{ if(typeof currentUser!=='undefined'&&currentUser){email=currentUser.email||''; name=(currentUser.user_metadata&&currentUser.user_metadata.name)||'';} }catch(e){}
+ try{ if(typeof currentProfile!=='undefined'&&currentProfile){name=currentProfile.name||name; email=currentProfile.email||email;} }catch(e){}
+ if(!email){var t=el('authUserText'); if(t&&t.textContent){var m=t.textContent.match(/[\w.+-]+@[\w-]+\.[\w.]+/); if(m)email=m[0];}}
+ return {name:name,email:email};
+}
+window.shLogout=function(){
+ if(!confirm('লগআউট করবে? / Logout from Support Hub?'))return;
+ if(typeof signOutDb==='function'){signOutDb();}
+ else{document.body.classList.add('gated');window.scrollTo(0,0);}
+};
+function go(id){var e=el(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}
+function pwToggle(input){
+ if(!input||input.dataset.shPw)return; input.dataset.shPw='1';
+ var w=document.createElement('div');w.className='shPwWrap';
+ input.parentNode.insertBefore(w,input);w.appendChild(input);
+ var b=document.createElement('button');b.type='button';b.className='shPwBtn';b.textContent='👁️';
+ b.setAttribute('aria-label','Show or hide password');
+ b.onclick=function(){var show=input.type==='password';input.type=show?'text':'password';b.textContent=show?'🙈':'👁️';input.focus();};
+ w.appendChild(b);
+}
+function buildGate(){
+ var gate=el('loginGate'); if(!gate||el('shGateWrap'))return;
+ var card=gate.querySelector('.gateCard'); if(!card)return;
+ var wrap=document.createElement('div');wrap.className='shGateWrap';wrap.id='shGateWrap';
+ var home=document.createElement('section');home.className='shHome';
+ home.innerHTML='<div class="shLogoRow"><img src="logo.svg" alt="Support Hub logo"><div><b style="font-size:22px">Support Hub</b><br><small style="color:#cbd5e1">সবাই সবাইকে সাপোর্ট করো</small></div></div>'
+ +'<h1>Support Each Other,<br><span class="grad">Grow Together 🚀</span></h1>'
+ +'<p>তোমার Facebook, YouTube, Instagram, TikTok লিংক দাও। অন্যরা তোমাকে Follow / Subscribe / Like সাপোর্ট দেবে — তুমিও অন্যদের সাপোর্ট করে পয়েন্ট জমাও, তারপর টাকা তুলো।</p>'
+ +'<div class="shStats">'
+ +'<div class="shStat"><b>🎁 50</b><small>নতুন অ্যাকাউন্টে ফ্রি points</small></div>'
+ +'<div class="shStat"><b>📸 +5</b><small>স্ক্রিনশট প্রমাণ approve হলে points</small></div>'
+ +'<div class="shStat"><b>👥 500</b><small>বন্ধুকে join করালে points</small></div>'
+ +'<div class="shStat"><b>💸 1000</b><small>points = ৳250 bKash / $2.50</small></div></div>'
+ +'<div class="shTrust"><span>🇧🇩 bKash</span><span>🌍 Binance</span><span>💳 PayPal</span><span>🔐 Secure Login</span><span>💬 WhatsApp Support</span></div>'
+ +'<p style="font-size:13px;margin:16px 0 0">⚠️ সাপোর্ট মানুষ দেয় — 100 points = 100 supports <b>target</b>, কোনো গ্যারান্টি নেই।</p>';
+ gate.insertBefore(wrap,card); wrap.appendChild(home); wrap.appendChild(card);
+ pwToggle(el('gatePassword')); pwToggle(el('authPassword'));
+ var gp=el('gatePassword');
+ if(gp){
+  var bar=document.createElement('div');bar.className='shStrength';bar.innerHTML='<i></i>';
+  var txt=document.createElement('div');txt.className='shStrengthTxt';
+  gp.closest('.shPwWrap').insertAdjacentElement('afterend',txt);
+  gp.closest('.shPwWrap').insertAdjacentElement('afterend',bar);
+  gp.addEventListener('input',function(){
+   var v=gp.value,signup=el('gateTabSignup')&&el('gateTabSignup').classList.contains('active');
+   var show=signup&&v.length>0; bar.style.display=show?'block':'none'; txt.style.display=show?'block':'none';
+   if(!show)return;
+   var score=Math.min(4,(v.length>=6?1:0)+(v.length>=10?1:0)+(/[A-Z]/.test(v)&&/[a-z]/.test(v)?1:0)+(/\d/.test(v)?1:0)+(/[^A-Za-z0-9]/.test(v)?1:0));
+   bar.firstChild.style.width=(score*25)+'%';
+   txt.textContent=v.length<6?'কমপক্ষে ৬ অক্ষর দাও / At least 6 characters':(score>=4?'✅ শক্তিশালী পাসওয়ার্ড / Strong password':score>=2?'👍 মোটামুটি / Okay — বড় হাতের অক্ষর ও সংখ্যা যোগ করো':'⚠️ দুর্বল / Weak — আরও লম্বা করো');
+  });
+ }
+}
+function buildShell(){
+ if(el('shSidebar'))return;
+ var side=document.createElement('aside');side.id='shSidebar';
+ side.innerHTML='<div class="shSideBrand"><img src="logo.svg" alt="Support Hub logo"><div><b>Support Hub</b><br><small style="color:#cbd5e1">Grow Together</small></div></div>'
+ +'<div id="shUserCard"><div id="shAvatar">S</div><div id="shUserName">Support Hub User</div><div id="shUserMeta">● Logged in</div><div id="shSideBal">⭐ <span id="shSidePts">0</span> Points</div></div>';
+ var items=[
+  ['🏠 Dashboard',function(){window.scrollTo({top:0,behavior:'smooth'})}],
+  ['🛒 Services',function(){if(window.smmShow)smmShow('services');go('smmDash');}],
+  ['➕ New Order',function(){go('campaignForm')}],
+  ['📦 My Orders',function(){if(window.smmShow)smmShow('orders');go('campaigns');}],
+  ['👛 Wallet',function(){if(window.openPanel)openPanel('wallet')}],
+  ['🔋 Recharge',function(){if(window.openPanel)openPanel('recharge')}],
+  ['💸 Withdraw',function(){if(window.openPanel)openPanel('withdraw')}],
+  ['👥 Referral · 500',function(){go('referral')}],
+  ['🎫 Support Ticket',function(){if(window.smmShow)smmShow('tickets');go('smmDash');}],
+  ['❓ FAQ',function(){if(window.smmShow)smmShow('faq');go('smmDash');}],
+  ['🔔 Notifications',function(){if(window.smmShow)smmShow('notify');go('smmDash');}],
+  ['⚙️ Account',function(){go('authCard')}]
+ ];
+ items.forEach(function(it){var b=document.createElement('button');b.className='shSideBtn';b.textContent=it[0];b.onclick=it[1];side.appendChild(b);});
+ var out=document.createElement('button');out.className='shSideBtn shLogout';out.textContent='🚪 লগআউট / Logout';out.onclick=window.shLogout;side.appendChild(out);
+ document.body.appendChild(side);
+ var nav=document.querySelector('header .nav');
+ if(nav&&!el('shSessionChip')){
+  var chip=document.createElement('span');chip.id='shSessionChip';chip.textContent='● Logged in';nav.appendChild(chip);
+  var lb=document.createElement('button');lb.className='pill';lb.id='shHeaderLogout';lb.textContent='🚪 Logout';lb.onclick=window.shLogout;nav.appendChild(lb);
+ }
+ var hero=document.querySelector('.hero');
+ if(hero&&!hero.querySelector('.shHeroChips')){
+  var chips=document.createElement('div');chips.className='shHeroChips';
+  chips.innerHTML='<span>🎁 ফ্রি 50 points</span><span>📸 প্রমাণে +5</span><span>👥 Referral 500</span><span>💸 1000 = ৳250 / $2.50</span>';
+  hero.appendChild(chips);
+ }
+ /* Account tab inside dashboard */
+ var smmNav=el('smmNav'),pan=el('smmPanels');
+ if(smmNav&&pan&&!el('smmPanel-account')){
+  var b=document.createElement('button');b.id='smmTab-account';b.textContent='⚙️ Account';
+  b.onclick=function(){if(window.smmShow)smmShow('account')};
+  smmNav.appendChild(b);
+  var p=document.createElement('div');p.className='smmPanel card';p.id='smmPanel-account';
+  p.innerHTML='<h3>⚙️ My Account</h3><p>👤 <b id="shAccName">—</b></p><p class="muted" id="shAccEmail">—</p>'
+   +'<p>⭐ Points: <b id="shAccPts">0</b> &nbsp;•&nbsp; 💸 Withdraw: 1000 points = ৳250 / $2.50</p>'
+   +'<div class="actions"><button class="smmBtn" onclick="openPanel(\'wallet\')">👛 Wallet</button>'
+   +'<button class="smmBtn" onclick="document.getElementById(\'referral\')?.scrollIntoView({behavior:\'smooth\'})">👥 Referral</button>'
+   +'<button class="smmBtn" style="background:#ef4444" onclick="shLogout()">🚪 লগআউট / Logout</button></div>'
+   +'<p class="muted" style="margin-top:12px">পাসওয়ার্ড ভুলে গেলে logout করে Login ট্যাব থেকে “Forgot password” ব্যবহার করো। সমস্যা হলে WhatsApp: 01842793958</p>';
+  pan.appendChild(p);
+ }
+ function sync(){
+  var u=userInfo(),pts=(el('points')||{}).textContent||'0';
+  var label=u.name||(u.email?u.email.split('@')[0]:'Support Hub User');
+  if(el('shUserName'))el('shUserName').textContent=label;
+  if(el('shUserMeta'))el('shUserMeta').textContent='● Logged in'+(u.email?' · '+u.email:'');
+  if(el('shAvatar'))el('shAvatar').textContent=(label.trim()[0]||'S').toUpperCase();
+  if(el('shSidePts'))el('shSidePts').textContent=pts;
+  if(el('shSessionChip'))el('shSessionChip').textContent='● '+(u.email||'Logged in');
+  if(el('shAccName'))el('shAccName').textContent=label;
+  if(el('shAccEmail'))el('shAccEmail').textContent=u.email||'—';
+  if(el('shAccPts'))el('shAccPts').textContent=pts;
+ }
+ sync(); setInterval(sync,2000);
+}
+function build(){buildGate();buildShell();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
 </body></html>
