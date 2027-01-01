@@ -923,4 +923,300 @@ function build(){buildGate();buildShell();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
+<!-- SMM-UPGRADE-V3 : mass order, favorites, CSV, levels, giveaway, child panel, API key UI, updates, platform tabs. Additive only. -->
+<style>
+.shTabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.shTabs button{background:#ffffff12;color:inherit;border:1px solid #ffffff2a;border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer;font:inherit}
+.shTabs button.on{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff}
+.shTools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.shTools input,.shTools select,.shTools textarea{flex:1;min-width:160px}
+.shFav{background:none!important;border:0;font-size:22px;cursor:pointer;padding:4px 8px}
+.shTable{width:100%;border-collapse:collapse;font-size:14px}
+.shTable th,.shTable td{border-bottom:1px solid #ffffff1c;padding:9px 6px;text-align:left;vertical-align:top}
+.shBar{height:12px;background:#ffffff1c;border-radius:999px;overflow:hidden;margin:8px 0}
+.shBar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b)}
+.shKey{font-family:monospace;word-break:break-all;background:#0b1020cc;border:1px solid #ffffff2a;border-radius:12px;padding:12px}
+body.light .shTabs button{background:#fff;border-color:#cbd5e1;color:#0f172a}
+body.light .shTabs button.on{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff}
+@media(max-width:700px){.shTable{font-size:12px}.shTable th:nth-child(4),.shTable td:nth-child(4){display:none}}
+</style>
+<script>
+(function(){
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function pts(){try{if(typeof state!=='undefined'&&state&&typeof state.points==='number')return state.points}catch(e){} var e=el('points');return e?parseInt(e.textContent,10)||0:0}
+var SERVICES=[
+{id:101,platform:'Facebook',icon:'📘',want:'Follow',name:'Facebook Page / Profile Follow'},
+{id:102,platform:'Facebook',icon:'📘',want:'Like / React',name:'Facebook Post Like / React'},
+{id:103,platform:'Facebook',icon:'📘',want:'Comment',name:'Facebook Comment'},
+{id:104,platform:'Facebook',icon:'📘',want:'Share',name:'Facebook Share'},
+{id:105,platform:'Facebook',icon:'📘',want:'View / Watch',name:'Facebook Video View'},
+{id:201,platform:'YouTube',icon:'▶️',want:'Subscribe',name:'YouTube Subscribe'},
+{id:202,platform:'YouTube',icon:'▶️',want:'View / Watch',name:'YouTube Video View / Watch'},
+{id:203,platform:'YouTube',icon:'▶️',want:'Like / React',name:'YouTube Like'},
+{id:204,platform:'YouTube',icon:'▶️',want:'Comment',name:'YouTube Comment'},
+{id:301,platform:'Instagram',icon:'📸',want:'Follow',name:'Instagram Follow'},
+{id:302,platform:'Instagram',icon:'📸',want:'Like / React',name:'Instagram Like'},
+{id:303,platform:'Instagram',icon:'📸',want:'Comment',name:'Instagram Comment'},
+{id:401,platform:'TikTok',icon:'🎵',want:'Follow',name:'TikTok Follow'},
+{id:402,platform:'TikTok',icon:'🎵',want:'Like / React',name:'TikTok Like'},
+{id:403,platform:'TikTok',icon:'🎵',want:'View / Watch',name:'TikTok View'},
+{id:501,platform:'LinkedIn',icon:'💼',want:'Follow',name:'LinkedIn Follow'},
+{id:502,platform:'LinkedIn',icon:'💼',want:'Connect',name:'LinkedIn Connect'},
+{id:601,platform:'Telegram',icon:'✈️',want:'Join',name:'Telegram Channel / Group Join'},
+{id:701,platform:'GitHub',icon:'🐙',want:'Follow',name:'GitHub Follow'},
+{id:702,platform:'GitHub',icon:'🐙',want:'Star',name:'GitHub Star'},
+{id:801,platform:'X (Twitter)',icon:'𝕏',want:'Follow',name:'X (Twitter) Follow'},
+{id:901,platform:'Pinterest',icon:'📌',want:'Follow',name:'Pinterest Follow'},
+{id:1001,platform:'Website',icon:'🌐',want:'Visit Website',name:'Website Visit'}];
+var PLATS=['All','Facebook','YouTube','Instagram','TikTok','LinkedIn','Telegram','GitHub','X (Twitter)','Pinterest','Website','⭐ Favorites'];
+var curPlat='All';
+function favs(){return store('sh-favs')||[]}
+window.shToggleFav=function(id){var f=favs(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.push(id);store('sh-favs',f);renderServices()};
+window.shPlat=function(p){curPlat=p;renderServices()};
+function svcFiltered(){
+ var q=((el('shSvcSearch')||{}).value||'').toLowerCase(),f=favs();
+ return SERVICES.filter(function(s){
+  if(curPlat==='⭐ Favorites'&&f.indexOf(s.id)<0)return false;
+  if(curPlat!=='All'&&curPlat!=='⭐ Favorites'&&s.platform!==curPlat)return false;
+  if(q&&(s.name+' '+s.platform+' '+s.want+' '+s.id).toLowerCase().indexOf(q)<0)return false;
+  return true;});
+}
+function renderServices(){
+ var box=el('shSvcList');if(!box)return;
+ document.querySelectorAll('#shPlatTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===curPlat)});
+ var list=svcFiltered(),f=favs();
+ if(!list.length){box.innerHTML='<p class="muted">এই প্ল্যাটফর্মে কোনো সার্ভিস পাওয়া যায়নি। ⭐ Favorite করতে সার্ভিসের পাশের তারায় চাপ দাও।</p>';return}
+ box.innerHTML='<table class="shTable"><tr><th>ID</th><th>Service / সার্ভিস</th><th>Rate</th><th>Min–Max</th><th></th><th></th></tr>'
+ +list.map(function(s){return '<tr><td>'+s.id+'</td><td><b>'+s.icon+' '+esc(s.name)+'</b><br><small>'+esc(s.platform)+' • '+esc(s.want)+' • আসল মানুষ সাপোর্ট দেবে</small></td>'
+ +'<td><b>1 point</b><br><small>= 1 support target</small></td><td>1 – 10000</td>'
+ +'<td><button class="shFav" title="Favorite" onclick="shToggleFav('+s.id+')">'+(f.indexOf(s.id)>=0?'⭐':'☆')+'</button></td>'
+ +'<td><button class="smmBtn" onclick="shOrderSvc('+s.id+')">Order</button></td></tr>'}).join('')+'</table>'
+ +'<p class="muted">⚠️ 100 points = 100 supports <b>target</b> — সাপোর্ট আসল মানুষ দেয়, কোনো গ্যারান্টি নেই। Campaign Admin approve করলে সবার কাছে দেখাবে।</p>';
+}
+window.shOrderSvc=function(id){
+ var s=SERVICES.filter(function(x){return x.id===id})[0];if(!s)return;
+ var cp=el('cPlatform'),cw=el('cWant'),ct=el('cTitle');
+ if(cp){cp.value=s.platform;cp.dispatchEvent(new Event('change'))}
+ if(cw){for(var i=0;i<cw.options.length;i++){if(cw.options[i].value===s.want){cw.selectedIndex=i;break}}}
+ if(ct&&!ct.value)ct.value=s.name+' — সাপোর্ট করো';
+ var f=el('campaignForm');if(f)f.scrollIntoView({behavior:'smooth'});
+ if(typeof toast==='function')toast(s.icon+' '+s.name+' সিলেক্ট হয়েছে — লিংক দিয়ে ক্যাম্পেইন শুরু করো');
+};
+function downloadCsv(name,rows){
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+window.shCsvServices=function(){
+ downloadCsv('support-hub-services.csv',[['ID','Platform','Service','Support Type','Rate (points per support)','Min','Max']]
+ .concat(svcFiltered().map(function(s){return[s.id,s.platform,s.name,s.want,1,1,10000]})));
+};
+window.shCsvOrders=function(){
+ var h=store('sh-mass-history')||[];
+ downloadCsv('support-hub-mass-orders.csv',[['Date','Service ID','Platform','Support Type','Link','Quantity (points)','Status']]
+ .concat(h.map(function(o){return[o.date,o.serviceId||'',o.platform,o.want,o.url,o.qty,o.status]})));
+};
+/* ---------- Mass order ---------- */
+function parseMass(){
+ var txt=((el('shMassTxt')||{}).value||'').trim();if(!txt)return{rows:[],errors:['আগে অর্ডার লেখো']};
+ var lines=txt.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean),rows=[],errors=[];
+ if(lines.length>20)errors.push('একবারে সর্বোচ্চ 20 লাইন অর্ডার করা যাবে');
+ lines.slice(0,20).forEach(function(line,n){
+  var p=line.split('|').map(function(x){return x.trim()});
+  if(p.length!==3){errors.push('লাইন '+(n+1)+': ফরম্যাট হবে Platform | Link | Quantity');return}
+  var svc=null,plat=p[0];
+  if(/^\d+$/.test(p[0])){svc=SERVICES.filter(function(s){return s.id===+p[0]})[0];if(!svc){errors.push('লাইন '+(n+1)+': Service ID '+p[0]+' পাওয়া যায়নি');return}plat=svc.platform}
+  else{svc=SERVICES.filter(function(s){return s.platform.toLowerCase()===p[0].toLowerCase()})[0];
+   if(!svc){errors.push('লাইন '+(n+1)+': প্ল্যাটফর্ম "'+p[0]+'" চেনা যায়নি (Facebook / YouTube / Instagram...)');return}plat=svc.platform}
+  var qty=parseInt(p[2],10);
+  if(!(qty>=1&&qty<=10000)){errors.push('লাইন '+(n+1)+': Quantity 1–10000 হতে হবে');return}
+  var ok=false;try{var u=new URL(p[1]);ok=u.protocol.indexOf('http')===0}catch(e){}
+  if(!ok){errors.push('লাইন '+(n+1)+': সঠিক লিংক দাও (https://...)');return}
+  rows.push({serviceId:svc.id,platform:plat,want:svc.want,url:p[1],qty:qty,title:svc.name+' — সাপোর্ট করো'});
+ });
+ return{rows:rows,errors:errors};
+}
+window.shMassPreview=function(){
+ var r=parseMass(),box=el('shMassOut');if(!box)return;
+ var total=r.rows.reduce(function(a,x){return a+x.qty},0);
+ box.innerHTML=(r.errors.length?'<p style="color:#fca5a5">⚠️ '+r.errors.map(esc).join('<br>⚠️ ')+'</p>':'')
+ +(r.rows.length?'<table class="shTable"><tr><th>ID</th><th>Platform</th><th>Link</th><th>Points</th></tr>'
+  +r.rows.map(function(x){return '<tr><td>'+x.serviceId+'</td><td>'+esc(x.platform)+'<br><small>'+esc(x.want)+'</small></td><td style="word-break:break-all">'+esc(x.url)+'</td><td><b>'+x.qty+'</b></td></tr>'}).join('')
+  +'</table><p>মোট খরচ: <b>'+total+' points</b> • তোমার ব্যালেন্স: <b>'+pts()+' points</b>'+(total>pts()?' <span style="color:#fca5a5">— পয়েন্ট কম! Recharge করো অথবা সাপোর্ট করে পয়েন্ট জমাও।</span>':' ✅')+'</p>':'');
+ return r;
+};
+window.shMassSubmit=async function(){
+ var r=shMassPreview();if(r.errors.length||!r.rows.length){if(typeof toast==='function')toast('আগে ভুল ঠিক করো ⚠️');return}
+ var total=r.rows.reduce(function(a,x){return a+x.qty},0);
+ if(total>pts()){if(typeof openPanel==='function')openPanel('recharge');if(typeof toast==='function')toast('পয়েন্ট কম — মোট '+total+' points লাগবে');return}
+ if(!confirm(r.rows.length+'টি campaign শুরু হবে, মোট '+total+' points কাটবে। Admin approve করলে সবার কাছে দেখাবে। ঠিক আছে?'))return;
+ var btn=el('shMassBtn');if(btn){btn.disabled=true;btn.textContent='⏳ জমা হচ্ছে...'}
+ var hist=store('sh-mass-history')||[],done=0,failed=[];
+ for(var i=0;i<r.rows.length;i++){var x=r.rows[i],status='submitted';
+  try{
+   if(window.DB_CONFIGURED){
+    if(typeof requireLogin==='function'&&!requireLogin()){status='login needed';failed.push(x.platform)}
+    else{var res=await sb.rpc('create_campaign',{p_title:x.title,p_platform:x.platform,p_url:x.url,p_want:x.want,p_target:x.qty});
+     if(res&&res.error){status='failed: '+res.error.message;failed.push(x.platform+': '+res.error.message)}else done++}
+   }else{
+    if(typeof state!=='undefined'&&state){state.points-=x.qty;state.campaigns.unshift({id:'c'+Date.now()+i,title:x.title,platform:x.platform,url:x.url,target:x.qty,points:x.qty,want:x.want});
+     if(typeof save==='function')save();if(typeof render==='function')render()}
+    done++;
+   }
+  }catch(e){status='failed: '+(e.message||e);failed.push(x.platform)}
+  hist.unshift({date:new Date().toISOString().slice(0,19).replace('T',' '),serviceId:x.serviceId,platform:x.platform,want:x.want,url:x.url,qty:x.qty,status:status});
+ }
+ store('sh-mass-history',hist.slice(0,200));
+ if(window.DB_CONFIGURED&&typeof loadDb==='function'){try{await loadDb()}catch(e){}}
+ if(btn){btn.disabled=false;btn.textContent='🚀 Mass Order জমা দাও'}
+ renderMassHist();shMassPreview();
+ if(typeof toast==='function')toast(done+'টি campaign জমা হয়েছে ⏳ Admin Approve করলে দেখাবে'+(failed.length?' • ব্যর্থ: '+failed.join(', '):''));
+};
+function renderMassHist(){
+ var box=el('shMassHist');if(!box)return;var h=store('sh-mass-history')||[];
+ box.innerHTML=h.length?'<table class="shTable"><tr><th>Date</th><th>Service</th><th>Link</th><th>Points</th><th>Status</th></tr>'
+ +h.slice(0,20).map(function(o){return '<tr><td>'+esc(o.date)+'</td><td>'+esc(o.platform)+'<br><small>'+esc(o.want)+'</small></td><td style="word-break:break-all">'+esc(o.url)+'</td><td>'+o.qty+'</td><td>'+esc(o.status)+'</td></tr>'}).join('')+'</table>'
+ :'<p class="muted">এখনো Mass Order করা হয়নি।</p>';
+}
+/* ---------- Levels ---------- */
+var LEVELS=[['🌱 New',0,'শুরু'],['🥉 Junior',100,'নিয়মিত সাপোর্টার'],['🥈 Regular',500,'বিশ্বস্ত সাপোর্টার'],['🥇 Frequent',1000,'Withdraw করার মতো পয়েন্ট'],['💎 Elite',5000,'টপ সাপোর্টার'],['👑 VIP',10000,'সেরা সাপোর্টার']];
+function renderLevels(){
+ var box=el('shLevels');if(!box)return;var p=pts(),cur=LEVELS[0],next=null;
+ LEVELS.forEach(function(l,i){if(p>=l[1]){cur=l;next=LEVELS[i+1]||null}});
+ var pct=next?Math.min(100,Math.round((p-cur[1])/(next[1]-cur[1])*100)):100;
+ box.innerHTML='<p>তোমার লেভেল: <b style="font-size:22px">'+cur[0]+'</b> • ⭐ '+p+' points</p>'
+ +(next?'<div class="shBar"><i style="width:'+pct+'%"></i></div><p class="muted">পরের লেভেল <b>'+next[0]+'</b> পেতে আরও <b>'+(next[1]-p)+' points</b> লাগবে ('+pct+'%)</p>'
+       :'<div class="shBar"><i style="width:100%"></i></div><p class="muted">🎉 তুমি সর্বোচ্চ লেভেলে আছো!</p>')
+ +'<table class="shTable"><tr><th>Level</th><th>Points লাগবে</th><th>বিবরণ</th></tr>'
+ +LEVELS.map(function(l){return '<tr'+(l===cur?' style="background:#7c3aed33"':'')+'><td><b>'+l[0]+'</b>'+(l===cur?' ✅ তুমি':'')+'</td><td>'+l[1]+'+</td><td>'+l[2]+'</td></tr>'}).join('')+'</table>'
+ +'<p class="muted">পয়েন্ট বাড়াও: অন্যকে সাপোর্ট করে স্ক্রিনশট প্রমাণ দিলে +5, বন্ধু join করালে 500, Recharge করলেও পয়েন্ট যোগ হয়। লেভেল তোমার points balance অনুযায়ী অটো আপডেট হয়।</p>';
+}
+/* ---------- API key ---------- */
+function apiKey(){return store('sh-api-key')}
+function renderApiKey(){
+ var box=el('shApiKeyBox');if(!box)return;var k=apiKey();
+ box.innerHTML=k?'<div class="shKey">'+esc(k.key)+'</div><p class="muted">তৈরি: '+esc(k.created)+' • এই key শুধু এই browser-এ সেভ আছে, কারো সাথে শেয়ার কোরো না।</p>'
+ +'<div class="shTools"><button class="smmBtn" onclick="shCopyKey()">📋 Copy Key</button><button class="smmBtn" onclick="shGenKey()">🔄 নতুন Key বানাও</button><button class="smmBtn" style="background:#ef4444" onclick="shRevokeKey()">🗑️ Key মুছে দাও</button></div>'
+ :'<p class="muted">এখনো API key বানানো হয়নি।</p><button class="smmBtn" onclick="shGenKey()">🔑 API Key বানাও</button>';
+}
+window.shGenKey=function(){
+ var arr=new Uint8Array(24);(window.crypto||{}).getRandomValues?crypto.getRandomValues(arr):arr.forEach(function(_,i){arr[i]=Math.floor(Math.random()*256)});
+ var key='sh_live_'+Array.from(arr).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+ store('sh-api-key',{key:key,created:new Date().toISOString().slice(0,10)});renderApiKey();
+ if(typeof toast==='function')toast('API key তৈরি হয়েছে 🔑');
+};
+window.shCopyKey=function(){var k=apiKey();if(!k)return;
+ if(navigator.clipboard)navigator.clipboard.writeText(k.key).then(function(){if(typeof toast==='function')toast('Key copy হয়েছে 📋')});
+};
+window.shRevokeKey=function(){if(confirm('API key মুছে দেবে?')){try{localStorage.removeItem('sh-api-key')}catch(e){}renderApiKey()}};
+/* ---------- Updates ---------- */
+var UPDATES=[
+['2027-01-02','🚀 Mass Order, Favorites, CSV, Levels, Giveaway, Child Panel, API Key আর Updates যোগ হয়েছে। Platform অনুযায়ী আলাদা ট্যাব (Facebook / YouTube / Instagram...) এখন Services-এ।'],
+['2027-01-01','🏠 নতুন Home + Login/Signup ডিজাইন, Dashboard sidebar, Logout বাটন যোগ হয়েছে।'],
+['2026-12-31','📸 স্ক্রিনশট প্রমাণ approve হলে এখন +5 points (আগে ছিল +1)।'],
+['2026-12-31','👥 Referral চালু: বন্ধু join করে approve হলে 500 points।'],
+['2026-12-31','👛 Wallet আপডেট: নিজের মতো Withdraw (1000+ points = ৳250/$2.50 অনুপাতে) আর Recharge (100+ points = ৳50/$0.50 অনুপাতে)।'],
+['2026-12-30','🎉 Support Hub চালু হয়েছে — নতুন অ্যাকাউন্টে ফ্রি 50 points।']];
+function renderUpdates(){
+ var box=el('shUpdates');if(!box)return;
+ var q=((el('shUpdSearch')||{}).value||'').toLowerCase();
+ var list=UPDATES.filter(function(u){return !q||(u[0]+' '+u[1]).toLowerCase().indexOf(q)>=0});
+ box.innerHTML=list.length?list.map(function(u){return '<div class="svc"><span><b>'+u[0]+'</b><br><small>'+esc(u[1])+'</small></span></div>'}).join('')
+ :'<p class="muted">কোনো update পাওয়া যায়নি।</p>';
+}
+window.shRenderUpdates=renderUpdates;
+/* ---------- build ---------- */
+function addTab(key,label,html){
+ var nav=el('smmNav'),pan=el('smmPanels');if(!nav||!pan||el('smmPanel-'+key))return null;
+ var b=document.createElement('button');b.id='smmTab-'+key;b.textContent=label;
+ b.onclick=function(){if(window.smmShow)smmShow(key);refresh(key)};
+ nav.appendChild(b);
+ var p=document.createElement('div');p.className='smmPanel card';p.id='smmPanel-'+key;p.innerHTML=html;pan.appendChild(p);
+ return p;
+}
+function refresh(key){
+ if(key==='services')renderServices();
+ if(key==='mass'){renderMassHist();shMassPreview()}
+ if(key==='levels')renderLevels();
+ if(key==='api')renderApiKey();
+ if(key==='updates')renderUpdates();
+}
+function build(){
+ if(el('shV3Done'))return;
+ var nav=el('smmNav');if(!nav)return;
+ var marker=document.createElement('span');marker.id='shV3Done';marker.style.display='none';document.body.appendChild(marker);
+ /* Services: platform tabs + search + favorites + CSV */
+ var svc=el('smmPanel-services');
+ if(svc){
+  svc.innerHTML='<h3>🛒 Services Catalog / সার্ভিস তালিকা</h3>'
+  +'<p class="muted">প্ল্যাটফর্ম বেছে নাও — Facebook, YouTube, Instagram আলাদা আলাদা দেখবে। ⭐ দিয়ে Favorite সেভ রাখো।</p>'
+  +'<div class="shTabs" id="shPlatTabs">'+PLATS.map(function(p){return '<button data-p="'+esc(p)+'" onclick="shPlat(\''+p.replace(/'/g,"\\'")+'\')">'+esc(p)+'</button>'}).join('')+'</div>'
+  +'<div class="shTools"><input id="shSvcSearch" placeholder="🔎 সার্ভিস খুঁজো (নাম / ID / platform)" oninput="shRenderSvc()">'
+  +'<button class="smmBtn" onclick="shCsvServices()">⬇️ Export CSV</button></div>'
+  +'<div id="shSvcList"></div>';
+  window.shRenderSvc=renderServices;renderServices();
+ }
+ addTab('mass','📦 Mass Order',
+  '<h3>📦 Mass Order / একসাথে অনেক অর্ডার</h3>'
+  +'<p class="muted">প্রতি লাইনে একটা অর্ডার লেখো এই ফরম্যাটে:<br><code>Platform | Link | Quantity</code> অথবা <code>Service ID | Link | Quantity</code><br>'
+  +'উদাহরণ:<br><code>Facebook | https://facebook.com/yourpage | 100</code><br><code>201 | https://youtube.com/@yourchannel | 50</code><br>'
+  +'1 point = 1 support target। একবারে সর্বোচ্চ 20 লাইন। Campaign Admin approve করলে সবার কাছে দেখাবে।</p>'
+  +'<textarea id="shMassTxt" rows="7" style="width:100%" placeholder="Facebook | https://facebook.com/yourpage | 100&#10;YouTube | https://youtube.com/@yourchannel | 50" oninput="shMassPreview()"></textarea>'
+  +'<div class="shTools"><button class="smmBtn" onclick="shMassPreview()">👀 Preview / হিসাব দেখো</button>'
+  +'<button class="smmBtn" id="shMassBtn" onclick="shMassSubmit()">🚀 Mass Order জমা দাও</button>'
+  +'<button class="smmBtn" onclick="shCsvOrders()">⬇️ Orders CSV</button></div>'
+  +'<div id="shMassOut"></div><h4>🧾 Mass Order History (এই browser)</h4><div id="shMassHist"></div>');
+ addTab('levels','🏆 Levels','<h3>🏆 Account Levels / তোমার লেভেল</h3><div id="shLevels"></div>');
+ addTab('giveaway','🎁 Giveaway',
+  '<h3>🎁 Giveaway / ফ্রি পয়েন্ট উপহার</h3>'
+  +'<p class="muted">Support Hub-এ মাঝে মাঝে সক্রিয় সাপোর্টারদের ফ্রি পয়েন্ট Giveaway দেওয়া হবে। এখনো কোনো Giveaway চলছে না — শুরু হলে এখানে আর Notifications-এ জানানো হবে। ভুয়া প্রতিশ্রুতি দেওয়া হয় না।</p>'
+  +'<p><b>যোগ্য হতে যা লাগবে:</b></p><ul>'
+  +'<li>✅ Support Hub অ্যাকাউন্ট থাকতে হবে</li>'
+  +'<li>✅ অন্যকে সাপোর্ট করে স্ক্রিনশট প্রমাণ দিতে হবে (+5 points)</li>'
+  +'<li>✅ বন্ধুকে join করালে 500 points referral</li></ul>'
+  +'<p class="muted">🏆 আগের বিজয়ী: এখনো কেউ নেই — প্রথম Giveaway-তেই নাম আসবে।</p>'
+  +'<button class="smmBtn" onclick="window.open(\'https://wa.me/8801842793958?text=\'+encodeURIComponent(\'Support Hub Giveaway-তে যোগ দিতে চাই\'),\'_blank\')">🎁 Giveaway-তে আগ্রহ জানাও (WhatsApp)</button>');
+ addTab('child','🏪 Child Panel',
+  '<h3>🏪 Child Panel / নিজের ব্র্যান্ডে প্যানেল</h3>'
+  +'<p class="muted">নিজের নামে Support Hub-এর মতো প্যানেল চালাতে চাইলে আবেদন করো। তোমার নিজের ওয়েবসাইট/ডোমেইনে তোমার ইউজাররা সাপোর্ট নেবে, তুমি Admin হিসেবে চালাবে। দাম ও শর্ত Admin WhatsApp-এ নিশ্চিত করবে — আগেই কোনো টাকা পাঠাবে না।</p>'
+  +'<label>তোমার নাম</label><input id="shChildName" placeholder="তোমার নাম">'
+  +'<label>কী নামে প্যানেল চাও?</label><input id="shChildBrand" placeholder="যেমন: My Support Panel">'
+  +'<label>ডোমেইন আছে কি? (থাকলে লেখো)</label><input id="shChildDomain" placeholder="example.com (না থাকলে খালি রাখো)">'
+  +'<p><button class="smmBtn" onclick="shChildApply()">📩 আবেদন পাঠাও (WhatsApp)</button></p>');
+ window.shChildApply=function(){
+  var t='Child Panel আবেদন\nনাম: '+((el('shChildName')||{}).value||'')+'\nপ্যানেলের নাম: '+((el('shChildBrand')||{}).value||'')+'\nডোমেইন: '+((el('shChildDomain')||{}).value||'নেই');
+  window.open('https://wa.me/8801842793958?text='+encodeURIComponent(t),'_blank');
+ };
+ addTab('updates','📰 Updates',
+  '<h3>📰 Updates / নতুন কী এসেছে</h3>'
+  +'<div class="shTools"><input id="shUpdSearch" placeholder="🔎 Update খুঁজো" oninput="shRenderUpdates()"></div>'
+  +'<div id="shUpdates"></div>');
+ /* API panel: key UI + honest docs */
+ var api=el('smmPanel-api');
+ if(api){
+  api.innerHTML='<h3>🔌 API Key &amp; Docs (Developer)</h3>'
+  +'<div id="shApiKeyBox"></div>'
+  +'<p class="muted" style="margin-top:14px">⚠️ সত্যি কথা: server API এখনো চালু হয়নি। উপরের key ভবিষ্যতের API-র জন্য তৈরি করে রাখা — এখন এই key দিয়ে কোনো অর্ডার হবে না। API চালু হলে এই key কাজ করবে, তখন এখানে জানানো হবে।</p>'
+  +'<p class="muted">Planned endpoints:<br><code>GET /v1/services</code> — সার্ভিস তালিকা<br><code>POST /v1/orders</code> — অর্ডার (service_id, link, quantity)<br><code>GET /v1/orders/{id}</code> — অর্ডার status<br><code>GET /v1/wallet</code> — points balance<br>Header: <code>Authorization: Bearer YOUR_KEY</code></p>';
+  renderApiKey();
+ }
+ /* sidebar shortcuts */
+ var side=el('shSidebar');
+ if(side){
+  var out=side.querySelector('.shLogout');
+  [['📦 Mass Order','mass'],['🏆 Levels','levels'],['🎁 Giveaway','giveaway'],['🏪 Child Panel','child'],['📰 Updates','updates']].forEach(function(it){
+   var b=document.createElement('button');b.className='shSideBtn';b.textContent=it[0];
+   b.onclick=(function(k){return function(){if(window.smmShow)smmShow(k);refresh(k);var d=el('smmDash');if(d)d.scrollIntoView({behavior:'smooth'})}})(it[1]);
+   if(out)side.insertBefore(b,out);else side.appendChild(b);
+  });
+ }
+ renderLevels();renderUpdates();renderMassHist();
+ setInterval(function(){var p=el('smmPanel-levels');if(p&&p.classList.contains('on'))renderLevels()},4000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+
 </body></html>
